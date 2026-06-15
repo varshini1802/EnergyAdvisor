@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnergyAdvisor - AI Energy Analytics & Insights</title>
+    <!-- Google Fonts: Outfit (For Headings) and Inter (For Body/UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* Modern CSS Design Tokens & Variable System */
+        :root {
+            --bg-base: #070913;
+            --bg-surface: #0f1424;
+            --bg-card: rgba(21, 30, 56, 0.7);
+            --border-card: rgba(255, 255, 255, 0.06);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.15);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.15);
+            --warning: #f59e0b;
+            
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Basic Reset & Base Styling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            line-height: 1.5;
+            padding-bottom: 3rem;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
+        }
+
+        /* Container Layout */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* Loading State Overlay */
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(7, 9, 19, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        #loadingOverlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .spinner {
+            width: 64px;
+            height: 64px;
+            border: 4px solid rgba(59, 130, 246, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .loading-text {
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            letter-spacing: 0.05em;
+            animation: pulseText 1.5s infinite ease-in-out;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Header Layout & Styling */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0 2rem 0;
+            border-bottom: 1px solid var(--border-card);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+        .logo-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: #ffffff;
+        }
+
+        .logo-title {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .badge-ai {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            padding: 0.35rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .pulse-dot::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--success);
+            border-radius: 50%;
+            animation: ping 1.5s infinite ease-in-out;
+        }
+
+        @keyframes ping {
+            0% { transform: scale(1); opacity: 0.7; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        /* Selector Styling */
+        .controls-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .select-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .user-select {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-card);
+            color: var(--text-primary);
+            padding: 0.6rem 2rem 0.6rem 1rem;
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition-smooth);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+            min-width: 160px;
+        }
+
+        .user-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        /* Card Elements */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(8px);
+            transition: var(--transition-smooth);
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Summary Row Layout */
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: var(--primary);
+        }
+
+        .summary-card.previous::before {
+            background-color: var(--text-muted);
+        }
+
+        .summary-card.change::before {
+            background-color: var(--primary);
+        }
+
+        .summary-card.change.increase::before {
+            background-color: var(--danger);
+        }
+
+        .summary-card.change.decrease::before {
+            background-color: var(--success);
+        }
+
+        .card-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-family: var(--font-display);
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .card-subtext {
+            font-size: 0.775rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .trend-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.825rem;
+            font-weight: 700;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        .trend-badge.up {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .trend-badge.down {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        /* Dashboard Mid-Grid Section */
+        .mid-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 992px) {
+            .mid-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 380px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            flex-grow: 1;
+            position: relative;
+            height: 280px;
+        }
+
+        /* Appliance breakdown details */
+        .appliance-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .appliance-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 0.85rem;
+            transition: var(--transition-smooth);
+        }
+
+        .appliance-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .appliance-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .appliance-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .appliance-units {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .appliance-sub {
+            font-size: 0.725rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, #60a5fa 100%);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Bottom Row - Insights */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .insight-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 280px;
+        }
+
+        .insight-card.ai-explanation {
+            border-color: rgba(59, 130, 246, 0.25);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.02) inset;
+        }
+
+        .insight-card.ai-explanation::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .explanation-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-top: 1rem;
+            white-space: pre-wrap;
+        }
+
+        .explanation-text p {
+            margin-bottom: 0.85rem;
+        }
+
+        /* Tips Checklist styling */
+        .tips-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            background: rgba(16, 185, 129, 0.03);
+            border: 1px solid rgba(16, 185, 129, 0.08);
+            padding: 1rem;
+            border-radius: 12px;
+            transition: var(--transition-smooth);
+        }
+
+        .tip-item:hover {
+            border-color: rgba(16, 185, 129, 0.2);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .tip-checkbox {
+            margin-top: 0.2rem;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(16, 185, 129, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            flex-shrink: 0;
+        }
+
+        .tip-checkbox::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: var(--transition-smooth);
+        }
+
+        .tip-checkbox.checked {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .tip-checkbox.checked::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .tip-content {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: var(--transition-smooth);
+        }
+
+        .tip-checkbox.checked + .tip-content {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* EnergyAdvisor AI Chat Styling */
+        .chat-section {
+            grid-column: 1 / -1;
+        }
+
+        #chatHistory {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding-right: 0.5rem;
+        }
+
+        /* Custom Scrollbar for Chat History */
+        #chatHistory::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chatHistory::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 3px;
+        }
+        #chatHistory::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        #chatHistory::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-message {
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .chat-message.user {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-card);
+            color: var(--text-primary);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-message.advisor {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .typing-indicator-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        #chatInput:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        #askBtn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        #askBtn:active {
+            transform: translateY(0);
+        }
+
+        #askBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loadingOverlay" class="active">
+        <div class="spinner"></div>
+        <div class="loading-text">Analyzing Grid Data...</div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13 10h7L10.5 21v-7h-7L13.5 3v7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="logo-title">EnergyAdvisor</h1>
+                </div>
+                <div class="badge-ai">
+                    <span class="pulse-dot"></span>
+                    <span>AI Active</span>
+                </div>
+            </div>
+            
+            <!-- Dropdown user switcher -->
+            <div class="controls-area">
+                <span class="select-label">Select User:</span>
+                <select id="userSelector" class="user-select">
+                    <!-- Dynamic Loading -->
+                </select>
+            </div>
+        </header>
+
+        <!-- Metrics Cards -->
+        <section class="summary-row">
+            <!-- Current Month (May 2026) Card -->
+            <div class="card summary-card current">
+                <div>
+                    <h3 class="card-label">Current Bill (May 2026)</h3>
+                    <div class="card-value" id="currentBillVal">₹0.00</div>
+                </div>
+                <div class="card-subtext" id="currentConsumptionVal">0.0 kWh consumed</div>
+            </div>
+
+            <!-- Previous Month (April 2026) Card -->
+            <div class="card summary-card previous">
+                <div>
+                    <h3 class="card-label">Previous Bill (April 2026)</h3>
+                    <div class="card-value" id="previousBillVal">₹0.00</div>
+                </div>
+                <div class="card-subtext" id="previousConsumptionVal">0.0 kWh consumed</div>
+            </div>
+
+            <!-- Change Percentage Card -->
+            <div class="card summary-card change" id="changeCard">
+                <div>
+                    <h3 class="card-label">Bill Fluctuations</h3>
+                    <div class="card-value" id="changeVal">
+                        0.0%
+                    </div>
+                </div>
+                <div class="card-subtext" id="changeSubtext">Compared to last month</div>
+            </div>
+        </section>
+
+        <!-- Main Trend Chart and Appliance Section -->
+        <section class="mid-grid">
+            <!-- Left: Historical Consumption Trend Chart -->
+            <div class="card chart-card">
+                <div class="chart-header">
+                    <h3 class="card-title">Consumption History (kwh)</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="consumptionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Right: Appliance Load Breakdown -->
+            <div class="card">
+                <h3 class="card-title">Estimated Appliance Usage</h3>
+                <p class="card-subtext" style="margin-bottom: 1rem;">Based on estimated hours per month</p>
+                <div id="applianceList" class="appliance-list">
+                    <!-- Dynamic Loading -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Insights Row -->
+        <section class="bottom-grid">
+            <!-- AI Analysis Description -->
+            <div class="card insight-card ai-explanation">
+                <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
+                    <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"/>
+                    </svg>
+                    <span>AI Advisory Summary</span>
+                </h3>
+                <div id="explanationBox" class="explanation-text">
+                    <!-- Dynamic text -->
+                </div>
+            </div>
+
+            <!-- AI Savings Tips Checklist -->
+            <div class="card insight-card">
+                <h3 class="card-title" style="color: var(--success); display: flex; align-items: center; gap: 0.5rem;">
+                    <svg style="width: 20px; height: 20px; fill: var(--success);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                    </svg>
+                    <span>Dynamic Saving Advisory</span>
+                </h3>
+                <div id="tipsBox" class="tips-list">
+                    <!-- Dynamic tips -->
+                </div>
+            </div>
+        </section>
+
+        <!-- EnergyAdvisor AI Chat Section -->
+        <section class="chat-section" style="margin-top: 1.5rem; margin-bottom: 1rem;">
+            <div class="card" style="border-color: rgba(59, 130, 246, 0.2); box-shadow: 0 0 20px rgba(59, 130, 246, 0.01) inset; position: relative;">
+                <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                    <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                    </svg>
+                    <span>Ask EnergyAdvisor</span>
+                </h3>
+                <div class="chat-container-layout">
+                    <div id="chatHistory" style="max-height: 250px; overflow-y: auto; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <!-- Chat messages will dynamically appear here -->
+                    </div>
+                    <div id="chatLoading" style="display: none; align-items: center; gap: 0.5rem; margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.875rem;">
+                        <span class="typing-indicator-dot"></span>
+                        <span class="typing-indicator-dot"></span>
+                        <span class="typing-indicator-dot"></span>
+                        <span style="margin-left: 0.25rem;">Thinking...</span>
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; align-items: center;">
+                        <input type="text" id="chatInput" placeholder="Ask EnergyAdvisor" style="flex-grow: 1; background-color: var(--bg-surface); border: 1px solid var(--border-card); color: var(--text-primary); padding: 0.75rem 1rem; border-radius: 10px; font-family: var(--font-body); font-size: 0.95rem; outline: none; transition: var(--transition-smooth);" />
+                        <button id="askBtn" style="background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%); border: none; color: white; padding: 0.75rem 1.5rem; border-radius: 10px; font-family: var(--font-display); font-weight: 600; cursor: pointer; transition: var(--transition-smooth); box-shadow: 0 4px 12px var(--primary-glow); display: flex; align-items: center; gap: 0.5rem; white-space: nowrap;">
+                            <span>Ask AI</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Vanilla Javascript Logic -->
+    <script>
+        // Core variables
+        let chartInstance = null;
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const userSelector = document.getElementById('userSelector');
+
+        // Document OnLoad Handler
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializeUsers();
+        });
+
+        // Step A: Load users & populate dropdown
+        async function initializeUsers() {
+            try {
+                const response = await fetch('/api/users');
+                if (!response.ok) throw new Error('Failed to fetch user profiles');
+                const users = await response.json();
+
+                if (users.length === 0) {
+                    loadingOverlay.querySelector('.loading-text').innerText = "No User Profiles Available.";
+                    return;
+                }
+
+                userSelector.innerHTML = '';
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.user_id;
+                    option.textContent = user.name;
+                    userSelector.appendChild(option);
+                });
+
+                // Find Priya if available, default to index 0
+                const priya = users.find(u => u.name.toLowerCase().includes('priya'));
+                const defaultUserId = priya ? priya.user_id : users[0].user_id;
+                userSelector.value = defaultUserId;
+
+                // Wire selector change listener
+                userSelector.addEventListener('change', (e) => {
+                    loadAnalysis(e.target.value);
+                });
+
+                // Perform first load
+                await loadAnalysis(defaultUserId);
+
+            } catch (err) {
+                console.error(err);
+                loadingOverlay.querySelector('.loading-text').innerHTML = "Service Unavailable.<br>Could not load user data.";
+            }
+        }
+
+        // Step B: Load analytics for a selected user ID
+        async function loadAnalysis(userId) {
+            // Activate loader state
+            loadingOverlay.classList.add('active');
+
+            try {
+                const response = await fetch(`/api/analyze/${userId}`);
+                if (!response.ok) throw new Error('Analysis pipeline failed.');
+                const data = await response.json();
+
+                // 1. Update Cards
+                updateBillSummaryCards(data);
+
+                // 2. Render Trend Graph
+                renderHistoricalChart(data.bills);
+
+                // 3. Update Appliances breakdown
+                renderApplianceLoad(data.appliances_breakdown);
+
+                // 4. Populate AI text narrative
+                renderAIExplanation(data.explanation);
+
+                // 5. Populate tips
+                renderActionableTips(data.tips);
+
+                // Hide loader
+                loadingOverlay.classList.remove('active');
+
+            } catch (err) {
+                console.error(err);
+                alert("An error occurred loading analysis statistics. Please try again.");
+                loadingOverlay.classList.remove('active');
+            }
+        }
+
+        // Card update layout logic
+        function updateBillSummaryCards(data) {
+            const userBills = data.bills || [];
+            
+            // Current month (May 2026) and Previous month (April 2026)
+            const billMay = userBills.find(b => b.billing_period === "May 2026") || {};
+            const billApril = userBills.find(b => b.billing_period === "April 2026") || {};
+
+            const mayAmount = billMay.amount_inr || 0;
+            const aprilAmount = billApril.amount_inr || 0;
+            const mayKwh = billMay.consumption_kwh || 0;
+            const aprilKwh = billApril.consumption_kwh || 0;
+
+            document.getElementById('currentBillVal').textContent = `₹${mayAmount.toLocaleString('en-IN')}`;
+            document.getElementById('currentConsumptionVal').textContent = `${mayKwh.toLocaleString('en-IN')} kWh consumed`;
+
+            document.getElementById('previousBillVal').textContent = `₹${aprilAmount.toLocaleString('en-IN')}`;
+            document.getElementById('previousConsumptionVal').textContent = `${aprilKwh.toLocaleString('en-IN')} kWh consumed`;
+
+            const changeCard = document.getElementById('changeCard');
+            const changeVal = document.getElementById('changeVal');
+            const changeSubtext = document.getElementById('changeSubtext');
+
+            const amtDelta = data.bill_change.amount_change_inr || 0;
+            const pctDelta = data.bill_change.amount_pct_change || 0;
+
+            // Clear classes
+            changeCard.className = 'card summary-card change';
+            
+            if (amtDelta > 0) {
+                changeCard.classList.add('increase');
+                changeVal.innerHTML = `▲ +${pctDelta}% <span style="font-size: 1.25rem; font-weight: 500; opacity: 0.8; font-family: var(--font-body); margin-left: 0.25rem;">(₹${amtDelta.toLocaleString('en-IN')})</span>`;
+                changeSubtext.textContent = `Increased by ₹${amtDelta.toLocaleString('en-IN')} vs April`;
+            } else if (amtDelta < 0) {
+                changeCard.classList.add('decrease');
+                changeVal.innerHTML = `▼ ${pctDelta}% <span style="font-size: 1.25rem; font-weight: 500; opacity: 0.8; font-family: var(--font-body); margin-left: 0.25rem;">(₹${Math.abs(amtDelta).toLocaleString('en-IN')})</span>`;
+                changeSubtext.textContent = `Decreased by ₹${Math.abs(amtDelta).toLocaleString('en-IN')} vs April`;
+            } else {
+                changeVal.textContent = '0.0%';
+                changeSubtext.textContent = 'No billing variation';
+            }
+        }
+
+        // Render historical chart layout via Chart.js
+        function renderHistoricalChart(bills) {
+            const chartContext = document.getElementById('consumptionChart').getContext('2d');
+            
+            // Destroy existing instances
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            // Map and sort billing history chronologically
+            const sortedBills = [...bills].sort((a, b) => {
+                const months = {
+                    "January": 1, "February": 2, "March": 3, "April": 4, "May": 5,
+                    "June": 6, "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12
+                };
+                const monthA = months[a.billing_period.split(' ')[0]] || 0;
+                const monthB = months[b.billing_period.split(' ')[0]] || 0;
+                return monthA - monthB;
+            });
+
+            const labels = sortedBills.map(b => b.billing_period.split(' ')[0]);
+            const kwhValues = sortedBills.map(b => b.consumption_kwh);
+            const inrValues = sortedBills.map(b => b.amount_inr);
+
+            // Construct nice blue to cyber gradient
+            const gradient = chartContext.createLinearGradient(0, 0, 0, 250);
+            gradient.addColorStop(0, '#3b82f6');
+            gradient.addColorStop(1, 'rgba(59, 130, 246, 0.1)');
+
+            chartInstance = new Chart(chartContext, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Monthly kWh',
+                            data: kwhValues,
+                            backgroundColor: gradient,
+                            borderColor: '#3b82f6',
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            borderSkipped: false,
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f1424',
+                            titleFont: { family: 'Outfit', size: 13, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            borderColor: 'rgba(255,255,255,0.08)',
+                            borderWidth: 1,
+                            padding: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    const rawVal = context.raw;
+                                    const index = context.dataIndex;
+                                    const cost = inrValues[index];
+                                    return [
+                                        `Energy: ${rawVal} kWh`,
+                                        `Cost: ₹${cost.toLocaleString('en-IN')}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                            ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Appliance Progress items list
+        function renderApplianceLoad(appliances) {
+            const listContainer = document.getElementById('applianceList');
+            listContainer.innerHTML = '';
+
+            // Sum total cost for percentage ratios
+            const totalCost = appliances.reduce((sum, item) => sum + item.estimated_monthly_cost_inr, 0);
+
+            // Sort by consumption desc
+            const sortedApp = [...appliances].sort((a, b) => b.estimated_monthly_consumption_kwh - a.estimated_monthly_consumption_kwh);
+
+            sortedApp.forEach(app => {
+                const percent = totalCost > 0 ? Math.round((app.estimated_monthly_cost_inr / totalCost) * 100) : 0;
+                
+                const appItem = document.createElement('div');
+                appItem.className = 'appliance-item';
+                appItem.innerHTML = `
+                    <div class="appliance-meta" style="align-items: flex-start;">
+                        <div>
+                            <span class="appliance-name">${app.name}</span>
+                            <span class="appliance-sub">(${app.wattage}W · ${app.daily_usage_hours} hrs/day)</span>
+                        </div>
+                        <div class="appliance-units" style="text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
+                            <div>${app.estimated_monthly_consumption_kwh} kWh/month</div>
+                            <div class="appliance-sub" style="margin-top: 0.15rem; font-weight: 500;">Approx. Cost: ₹${Math.round(app.estimated_monthly_cost_inr).toLocaleString('en-IN')}/month</div>
+                            <div class="appliance-sub" style="margin-top: 0.1rem; font-size: 0.725rem; color: var(--text-muted);">${percent}% of total estimated appliance cost</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: 0%;"></div>
+                    </div>
+                `;
+
+                listContainer.appendChild(appItem);
+
+                // Trigger smooth progress animation
+                setTimeout(() => {
+                    appItem.querySelector('.progress-bar').style.width = `${percent}%`;
+                }, 100);
+            });
+        }
+
+        // Render AI explanation box with clean paragraph tags
+        function renderAIExplanation(text) {
+            const box = document.getElementById('explanationBox');
+            
+            // Format text paragraphs based on newlines
+            const formatted = text.split('\n\n').map(para => {
+                return `<p>${para.replace(/\n/g, '<br>')}</p>`;
+            }).join('');
+            
+            box.innerHTML = formatted;
+        }
+
+        // Render dynamic save checklist items
+        function renderActionableTips(tips) {
+            const box = document.getElementById('tipsBox');
+            box.innerHTML = '';
+
+            tips.forEach((tip, idx) => {
+                const tipId = `tip-check-${idx}`;
+                const tipDiv = document.createElement('div');
+                tipDiv.className = 'tip-item';
+                tipDiv.innerHTML = `
+                    <div class="tip-checkbox" id="${tipId}"></div>
+                    <div class="tip-content">${tip}</div>
+                `;
+                
+                // Add interactive checking state
+                const checkbox = tipDiv.querySelector('.tip-checkbox');
+                tipDiv.addEventListener('click', () => {
+                    checkbox.classList.toggle('checked');
+                });
+
+                box.appendChild(tipDiv);
+            });
+        }
+
+        // Wire chat section event listeners
+        const chatInput = document.getElementById('chatInput');
+        const askBtn = document.getElementById('askBtn');
+        const chatHistory = document.getElementById('chatHistory');
+        const chatLoading = document.getElementById('chatLoading');
+
+        // Allow sending with Enter key
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitChat();
+            }
+        });
+
+        askBtn.addEventListener('click', submitChat);
+
+        async function submitChat() {
+            const question = chatInput.value.trim();
+            if (!question) return;
+
+            const userId = userSelector.value;
+            if (!userId) return;
+
+            // Clear input box
+            chatInput.value = '';
+
+            // Add user message to chat history
+            appendChatMessage(question, 'user');
+
+            // Show loading animation and disable input/button
+            chatLoading.style.display = 'flex';
+            chatInput.disabled = true;
+            askBtn.disabled = true;
+
+            // Scroll chat to bottom
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ user_id: userId, question: question })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    appendChatMessage(data.answer || "No response received.", 'advisor');
+                } else {
+                    appendChatMessage(data.error || "Failed to generate a response. Please try again.", 'advisor');
+                }
+            } catch (err) {
+                console.error(err);
+                appendChatMessage("Network error. Could not connect to advisor service.", 'advisor');
+            } finally {
+                // Hide loading animation and enable input/button
+                chatLoading.style.display = 'none';
+                chatInput.disabled = false;
+                askBtn.disabled = false;
+                chatInput.focus();
+
+                // Scroll to bottom
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }
+        }
+
+        function appendChatMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `chat-message ${sender}`;
+            msgDiv.textContent = text;
+            chatHistory.appendChild(msgDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // Clear chat history when user changes
+        userSelector.addEventListener('change', () => {
+            chatHistory.innerHTML = '';
+        });
+    </script>
+</body>
+</html>

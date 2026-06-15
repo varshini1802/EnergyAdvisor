@@ -1,0 +1,88 @@
+[
+  {
+    "city": "Bangalore",
+    "provider": "BESCOM (Domestic)",
+    "fixed_charge_inr": 110.0,
+    "slabs": [
+      {
+        "min_kwh": 0,
+        "max_kwh": 50,
+        "rate_per_kwh": 4.15
+      },
+      {
+        "min_kwh": 51,
+        "max_kwh": 100,
+        "rate_per_kwh": 5.60
+      },
+      {
+        "min_kwh": 101,
+        "max_kwh": 200,
+        "rate_per_kwh": 7.15
+      },
+      {
+        "min_kwh": 201,
+        "max_kwh": null,
+        "rate_per_kwh": 8.20
+      }
+    ]
+  },
+  {
+    "city": "Chennai",
+    "provider": "TANGEDCO (Domestic)",
+    "fixed_charge_inr": 50.0,
+    "slabs": [
+      {
+        "min_kwh": 0,
+        "max_kwh": 100,
+        "rate_per_kwh": 0.00
+      },
+      {
+        "min_kwh": 101,
+        "max_kwh": 200,
+        "rate_per_kwh": 2.25
+      },
+      {
+        "min_kwh": 201,
+        "max_kwh": 500,
+        "rate_per_kwh": 4.50
+      },
+      {
+        "min_kwh": 501,
+        "max_kwh": null,
+        "rate_per_kwh": 6.60
+      }
+    ]
+  },
+  {
+    "city": "Delhi",
+    "provider": "BRPL (Domestic)",
+    "fixed_charge_inr": 150.0,
+    "slabs": [
+      {
+        "min_kwh": 0,
+        "max_kwh": 200,
+        "rate_per_kwh": 3.00
+      },
+      {
+        "min_kwh": 201,
+        "max_kwh": 400,
+        "rate_per_kwh": 4.50
+      },
+      {
+        "min_kwh": 401,
+        "max_kwh": 800,
+        "rate_per_kwh": 6.50
+      },
+      {
+        "min_kwh": 801,
+        "max_kwh": 1200,
+        "rate_per_kwh": 7.00
+      },
+      {
+        "min_kwh": 1201,
+        "max_kwh": null,
+        "rate_per_kwh": 8.00
+      }
+    ]
+  }
+]

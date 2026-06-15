@@ -1,0 +1,122 @@
+[
+  {
+    "bill_id": "bill_001",
+    "user_id": "usr_001",
+    "billing_period": "January 2026",
+    "consumption_kwh": 320.5,
+    "amount_inr": 2150.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_002",
+    "user_id": "usr_001",
+    "billing_period": "February 2026",
+    "consumption_kwh": 290.0,
+    "amount_inr": 1890.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_003",
+    "user_id": "usr_001",
+    "billing_period": "March 2026",
+    "consumption_kwh": 350.2,
+    "amount_inr": 2450.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_004",
+    "user_id": "usr_001",
+    "billing_period": "April 2026",
+    "consumption_kwh": 410.0,
+    "amount_inr": 3100.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_005",
+    "user_id": "usr_001",
+    "billing_period": "May 2026",
+    "consumption_kwh": 430.5,
+    "amount_inr": 3310.00,
+    "payment_status": "Unpaid"
+  },
+  {
+    "bill_id": "bill_006",
+    "user_id": "usr_002",
+    "billing_period": "January 2026",
+    "consumption_kwh": 450.0,
+    "amount_inr": 3800.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_007",
+    "user_id": "usr_002",
+    "billing_period": "February 2026",
+    "consumption_kwh": 420.0,
+    "amount_inr": 3480.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_008",
+    "user_id": "usr_002",
+    "billing_period": "March 2026",
+    "consumption_kwh": 480.0,
+    "amount_inr": 4150.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_009",
+    "user_id": "usr_002",
+    "billing_period": "April 2026",
+    "consumption_kwh": 550.0,
+    "amount_inr": 4900.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_010",
+    "user_id": "usr_002",
+    "billing_period": "May 2026",
+    "consumption_kwh": 590.0,
+    "amount_inr": 5350.00,
+    "payment_status": "Unpaid"
+  },
+  {
+    "bill_id": "bill_011",
+    "user_id": "usr_003",
+    "billing_period": "January 2026",
+    "consumption_kwh": 510.0,
+    "amount_inr": 4250.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_012",
+    "user_id": "usr_003",
+    "billing_period": "February 2026",
+    "consumption_kwh": 400.0,
+    "amount_inr": 3120.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_013",
+    "user_id": "usr_003",
+    "billing_period": "March 2026",
+    "consumption_kwh": 380.0,
+    "amount_inr": 2910.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_014",
+    "user_id": "usr_003",
+    "billing_period": "April 2026",
+    "consumption_kwh": 600.0,
+    "amount_inr": 5300.00,
+    "payment_status": "Paid"
+  },
+  {
+    "bill_id": "bill_015",
+    "user_id": "usr_003",
+    "billing_period": "May 2026",
+    "consumption_kwh": 750.0,
+    "amount_inr": 6950.00,
+    "payment_status": "Unpaid"
+  }
+]

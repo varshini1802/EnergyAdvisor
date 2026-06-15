@@ -1,0 +1,93 @@
+[
+  {
+    "user_id": "usr_001",
+    "name": "Priya",
+    "city": "Bangalore",
+    "appliances": [
+      {
+        "name": "Air Conditioner",
+        "wattage": 1500,
+        "daily_usage_hours": 4.0
+      },
+      {
+        "name": "Refrigerator",
+        "wattage": 200,
+        "daily_usage_hours": 24.0
+      },
+      {
+        "name": "Washing Machine",
+        "wattage": 500,
+        "daily_usage_hours": 1.0
+      },
+      {
+        "name": "Geyser",
+        "wattage": 2000,
+        "daily_usage_hours": 1.5
+      },
+      {
+        "name": "LED Bulbs & Fans",
+        "wattage": 300,
+        "daily_usage_hours": 8.0
+      }
+    ]
+  },
+  {
+    "user_id": "usr_002",
+    "name": "Rahul",
+    "city": "Chennai",
+    "appliances": [
+      {
+        "name": "Air Conditioner",
+        "wattage": 1800,
+        "daily_usage_hours": 8.0
+      },
+      {
+        "name": "Refrigerator",
+        "wattage": 250,
+        "daily_usage_hours": 24.0
+      },
+      {
+        "name": "Washing Machine",
+        "wattage": 600,
+        "daily_usage_hours": 1.5
+      },
+      {
+        "name": "LED Bulbs & Fans",
+        "wattage": 400,
+        "daily_usage_hours": 10.0
+      }
+    ]
+  },
+  {
+    "user_id": "usr_003",
+    "name": "Anita",
+    "city": "Delhi",
+    "appliances": [
+      {
+        "name": "Air Conditioner",
+        "wattage": 2000,
+        "daily_usage_hours": 10.0
+      },
+      {
+        "name": "Refrigerator",
+        "wattage": 250,
+        "daily_usage_hours": 24.0
+      },
+      {
+        "name": "Heater (Winter)",
+        "wattage": 1500,
+        "daily_usage_hours": 6.0
+      },
+      {
+        "name": "Washing Machine",
+        "wattage": 500,
+        "daily_usage_hours": 1.0
+      },
+      {
+        "name": "LED Bulbs & Fans",
+        "wattage": 350,
+        "daily_usage_hours": 9.0
+      }
+    ]
+  }
+]
