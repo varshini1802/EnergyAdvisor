@@ -14,26 +14,25 @@
     <style>
         /* Modern CSS Design Tokens & Variable System */
         :root {
-            --bg-base: #070913;
-            --bg-surface: #0f1424;
-            --bg-card: rgba(21, 30, 56, 0.7);
-            --border-card: rgba(255, 255, 255, 0.06);
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
+            --bg-base: #09090b;
+            --bg-surface: #18181b;
+            --bg-card: #18181b;
+            --border-card: #27272a;
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
             
-            --primary: #3b82f6;
-            --primary-glow: rgba(59, 130, 246, 0.15);
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
             --success: #10b981;
-            --success-glow: rgba(16, 185, 129, 0.15);
             --danger: #ef4444;
-            --danger-glow: rgba(239, 68, 68, 0.15);
             --warning: #f59e0b;
             
-            --font-display: 'Outfit', sans-serif;
+            --font-display: 'Inter', sans-serif;
             --font-body: 'Inter', sans-serif;
             
-            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 6px;
+            --transition-smooth: all 0.15s ease-in-out;
         }
 
         /* Basic Reset & Base Styling */
@@ -49,71 +48,190 @@
             font-family: var(--font-body);
             min-height: 100vh;
             line-height: 1.5;
-            padding-bottom: 3rem;
+            padding-bottom: 2rem;
             overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
+        }
+
+        /* Welcome/Profile Selection View */
+        .welcome-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .welcome-container {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-title {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .welcome-subtitle {
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .profile-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--border-radius);
+            padding: 2rem 1.5rem 1.5rem 1.5rem;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-card:hover {
+            border-color: #3f3f46;
+            background: #27272a;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .avatar-priya {
+            background-color: #6366f1;
+        }
+
+        .avatar-rahul {
+            background-color: #3b82f6;
+        }
+
+        .avatar-anita {
+            background-color: #10b981;
+        }
+
+        .profile-name {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-city {
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-continue {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-card);
+            border-radius: var(--border-radius);
+            background: #27272a;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .profile-card:hover .btn-continue {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .btn-switch-user {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background-color: #27272a;
+            border: 1px solid var(--border-card);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--border-radius);
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-switch-user:hover {
+            border-color: #3f3f46;
+            color: var(--text-primary);
+            background-color: #3f3f46;
         }
 
         /* Container Layout */
         .container {
-            max-width: 1280px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 1.5rem;
+            padding: 1rem 1.25rem;
         }
 
-        /* Loading State Overlay */
-        #loadingOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(7, 9, 19, 0.85);
-            backdrop-filter: blur(12px);
-            z-index: 9999;
+        /* Card Loader */
+        .card-loader {
             display: flex;
-            justify-content: center;
-            align-items: center;
             flex-direction: column;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.4s ease;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+            color: var(--text-secondary);
+            gap: 0.75rem;
+            width: 100%;
         }
 
-        #loadingOverlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .spinner {
-            width: 64px;
-            height: 64px;
-            border: 4px solid rgba(59, 130, 246, 0.1);
+        .spinner-small {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
             border-top-color: var(--primary);
             border-radius: 50%;
-            animation: spin 1s infinite linear;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 0 20px var(--primary-glow);
-        }
-
-        .loading-text {
-            font-family: var(--font-display);
-            font-weight: 500;
-            font-size: 1.25rem;
-            color: var(--text-primary);
-            letter-spacing: 0.05em;
-            animation: pulseText 1.5s infinite ease-in-out;
+            animation: spin 0.8s infinite linear;
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
-        }
-
-        @keyframes pulseText {
-            0%, 100% { opacity: 0.6; }
-            50% { opacity: 1; }
         }
 
         /* Header Layout & Styling */
@@ -121,9 +239,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1rem 0 2rem 0;
+            padding: 0.5rem 0 1rem 0;
             border-bottom: 1px solid var(--border-card);
-            margin-bottom: 2rem;
+            margin-bottom: 1.25rem;
             flex-wrap: wrap;
             gap: 1rem;
         }
@@ -138,47 +256,44 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px var(--primary-glow);
+            background: var(--primary);
+            width: 32px;
+            height: 32px;
+            border-radius: var(--border-radius);
         }
 
         .logo-icon svg {
-            width: 24px;
-            height: 24px;
+            width: 16px;
+            height: 16px;
             fill: #ffffff;
         }
 
         .logo-title {
             font-family: var(--font-display);
-            font-size: 1.6rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
             letter-spacing: -0.02em;
         }
 
         .badge-ai {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.2);
+            gap: 0.35rem;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.15);
             color: var(--success);
-            padding: 0.35rem 0.85rem;
-            border-radius: 50px;
-            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
             font-weight: 600;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.03em;
             text-transform: uppercase;
         }
 
         .pulse-dot {
-            width: 8px;
-            height: 8px;
+            width: 5px;
+            height: 5px;
             background-color: var(--success);
             border-radius: 50%;
             position: relative;
@@ -208,57 +323,21 @@
             gap: 0.75rem;
         }
 
-        .select-label {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .user-select {
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border-card);
-            color: var(--text-primary);
-            padding: 0.6rem 2rem 0.6rem 1rem;
-            border-radius: 10px;
-            font-family: var(--font-body);
-            font-weight: 500;
-            cursor: pointer;
-            outline: none;
-            transition: var(--transition-smooth);
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 0.75rem center;
-            background-size: 1rem;
-            min-width: 160px;
-        }
-
-        .user-select:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-glow);
-        }
-
         /* Card Elements */
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border-card);
-            border-radius: 16px;
-            padding: 1.5rem;
-            backdrop-filter: blur(8px);
-            transition: var(--transition-smooth);
-        }
-
-        .card:hover {
-            border-color: rgba(255, 255, 255, 0.1);
-            transform: translateY(-2px);
+            border-radius: var(--border-radius);
+            padding: 1.25rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
 
         /* Summary Row Layout */
         .summary-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.25rem;
-            margin-bottom: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
         }
 
         .summary-card {
@@ -267,6 +346,7 @@
             justify-content: space-between;
             position: relative;
             overflow: hidden;
+            padding-left: 1.5rem;
         }
 
         .summary-card::before {
@@ -274,17 +354,13 @@
             position: absolute;
             top: 0;
             left: 0;
-            width: 4px;
+            width: 3px;
             height: 100%;
             background-color: var(--primary);
         }
 
         .summary-card.previous::before {
             background-color: var(--text-muted);
-        }
-
-        .summary-card.change::before {
-            background-color: var(--primary);
         }
 
         .summary-card.change.increase::before {
@@ -296,9 +372,9 @@
         }
 
         .card-label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             text-transform: uppercase;
-            letter-spacing: 0.07em;
+            letter-spacing: 0.05em;
             color: var(--text-secondary);
             font-weight: 600;
             margin-bottom: 0.5rem;
@@ -306,14 +382,14 @@
 
         .card-value {
             font-family: var(--font-display);
-            font-size: 2.25rem;
+            font-size: 2rem;
             font-weight: 700;
             color: var(--text-primary);
             line-height: 1.1;
         }
 
         .card-subtext {
-            font-size: 0.775rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
             margin-top: 0.5rem;
         }
@@ -322,10 +398,10 @@
             display: inline-flex;
             align-items: center;
             gap: 0.25rem;
-            padding: 0.25rem 0.5rem;
-            border-radius: 6px;
-            font-size: 0.825rem;
-            font-weight: 700;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
             margin-left: 0.5rem;
             vertical-align: middle;
         }
@@ -344,8 +420,8 @@
         .mid-grid {
             display: grid;
             grid-template-columns: 3fr 2fr;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
         }
 
         @media (max-width: 992px) {
@@ -357,55 +433,55 @@
         .chart-card {
             display: flex;
             flex-direction: column;
-            min-height: 380px;
+            min-height: 340px;
         }
 
         .chart-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1rem;
         }
 
         .card-title {
             font-family: var(--font-display);
-            font-size: 1.25rem;
-            font-weight: 700;
+            font-size: 1.1rem;
+            font-weight: 600;
             color: var(--text-primary);
         }
 
         .chart-container {
             flex-grow: 1;
             position: relative;
-            height: 280px;
+            height: 240px;
         }
 
         /* Appliance breakdown details */
         .appliance-list {
             display: flex;
             flex-direction: column;
-            gap: 1rem;
-            margin-top: 1rem;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
         }
 
         .appliance-item {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            border-radius: 10px;
-            padding: 0.85rem;
+            background: #27272a;
+            border: 1px solid var(--border-card);
+            border-radius: var(--border-radius);
+            padding: 0.75rem;
             transition: var(--transition-smooth);
         }
 
         .appliance-item:hover {
-            background: rgba(255, 255, 255, 0.04);
+            background: #3f3f46;
         }
 
         .appliance-meta {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.875rem;
-            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            margin-bottom: 0.4rem;
         }
 
         .appliance-name {
@@ -415,37 +491,38 @@
 
         .appliance-units {
             font-family: var(--font-display);
-            font-weight: 700;
+            font-weight: 600;
             color: var(--text-primary);
         }
 
         .appliance-sub {
-            font-size: 0.725rem;
-            color: var(--text-muted);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
         }
 
         .progress-bar-container {
             width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
+            height: 4px;
+            background: #3f3f46;
+            border-radius: 4px;
             overflow: hidden;
             position: relative;
         }
 
         .progress-bar {
             height: 100%;
-            background: linear-gradient(90deg, var(--primary) 0%, #60a5fa 100%);
-            border-radius: 10px;
+            background: var(--primary);
+            border-radius: 4px;
             width: 0%;
-            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: width 0.5s ease-in-out;
         }
 
         /* Bottom Row - Insights */
         .bottom-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
         }
 
         @media (max-width: 768px) {
@@ -457,67 +534,51 @@
         .insight-card {
             display: flex;
             flex-direction: column;
-            min-height: 280px;
-        }
-
-        .insight-card.ai-explanation {
-            border-color: rgba(59, 130, 246, 0.25);
-            box-shadow: 0 0 20px rgba(59, 130, 246, 0.02) inset;
-        }
-
-        .insight-card.ai-explanation::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 80px;
-            height: 80px;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
-            pointer-events: none;
+            min-height: 240px;
         }
 
         .explanation-text {
             color: var(--text-secondary);
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             line-height: 1.6;
-            margin-top: 1rem;
+            margin-top: 0.75rem;
             white-space: pre-wrap;
         }
 
         .explanation-text p {
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.75rem;
         }
 
         /* Tips Checklist styling */
         .tips-list {
             display: flex;
             flex-direction: column;
-            gap: 1rem;
-            margin-top: 1.25rem;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
         }
 
         .tip-item {
             display: flex;
             align-items: flex-start;
-            gap: 0.85rem;
-            background: rgba(16, 185, 129, 0.03);
-            border: 1px solid rgba(16, 185, 129, 0.08);
-            padding: 1rem;
-            border-radius: 12px;
+            gap: 0.75rem;
+            background: #27272a;
+            border: 1px solid var(--border-card);
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
             transition: var(--transition-smooth);
+            cursor: pointer;
         }
 
         .tip-item:hover {
-            border-color: rgba(16, 185, 129, 0.2);
-            background: rgba(16, 185, 129, 0.05);
+            background: #3f3f46;
         }
 
         .tip-checkbox {
             margin-top: 0.2rem;
-            width: 18px;
-            height: 18px;
-            border: 2px solid rgba(16, 185, 129, 0.4);
-            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid var(--text-muted);
+            border-radius: 3px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -527,30 +588,27 @@
         }
 
         .tip-checkbox::after {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background-color: var(--success);
-            border-radius: 50%;
+            content: '✓';
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
             opacity: 0;
-            transform: scale(0.5);
             transition: var(--transition-smooth);
         }
 
         .tip-checkbox.checked {
             border-color: var(--success);
-            background: rgba(16, 185, 129, 0.1);
+            background: var(--success);
         }
 
         .tip-checkbox.checked::after {
             opacity: 1;
-            transform: scale(1);
         }
 
         .tip-content {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: var(--text-secondary);
-            font-weight: 500;
+            font-weight: 400;
             transition: var(--transition-smooth);
         }
 
@@ -562,6 +620,10 @@
         /* EnergyAdvisor AI Chat Styling */
         .chat-section {
             grid-column: 1 / -1;
+        }
+
+        .chat-card-container {
+            position: relative;
         }
 
         #chatHistory {
@@ -576,48 +638,45 @@
 
         /* Custom Scrollbar for Chat History */
         #chatHistory::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
         }
         #chatHistory::-webkit-scrollbar-track {
             background: rgba(255, 255, 255, 0.02);
-            border-radius: 3px;
         }
         #chatHistory::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 3px;
+            background: #3f3f46;
+            border-radius: 2px;
         }
         #chatHistory::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: #52525b;
         }
 
         .chat-message {
-            padding: 0.75rem 1rem;
-            border-radius: 12px;
-            font-size: 0.9rem;
+            padding: 0.6rem 0.85rem;
+            border-radius: var(--border-radius);
+            font-size: 0.85rem;
             line-height: 1.5;
             max-width: 80%;
             word-wrap: break-word;
         }
 
         .chat-message.user {
-            background: var(--bg-surface);
+            background: #27272a;
             border: 1px solid var(--border-card);
             color: var(--text-primary);
             align-self: flex-end;
-            border-bottom-right-radius: 2px;
         }
 
         .chat-message.advisor {
-            background: rgba(59, 130, 246, 0.08);
-            border: 1px solid rgba(59, 130, 246, 0.15);
+            background: #1e293b;
+            border: 1px solid #334155;
             color: var(--text-primary);
             align-self: flex-start;
-            border-bottom-left-radius: 2px;
         }
 
         .typing-indicator-dot {
-            width: 6px;
-            height: 6px;
+            width: 5px;
+            height: 5px;
             background-color: var(--primary);
             border-radius: 50%;
             animation: typingBounce 1.4s infinite ease-in-out both;
@@ -630,259 +689,336 @@
             40% { transform: scale(1); }
         }
 
+        #chatInput {
+            flex-grow: 1;
+            background-color: #27272a;
+            border: 1px solid var(--border-card);
+            color: var(--text-primary);
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--border-radius);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
         #chatInput:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-glow);
+            border-color: #3f3f46;
+        }
+
+        #askBtn {
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-family: var(--font-display);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            font-size: 0.85rem;
         }
 
         #askBtn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3);
-        }
-
-        #askBtn:active {
-            transform: translateY(0);
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
         }
 
         #askBtn:disabled {
-            opacity: 0.6;
+            opacity: 0.5;
             cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
         }
     </style>
 </head>
 <body>
 
-    <!-- Loading Screen -->
-    <div id="loadingOverlay" class="active">
-        <div class="spinner"></div>
-        <div class="loading-text">Analyzing Grid Data...</div>
+    <!-- Welcome View -->
+    <div id="welcomeView" class="welcome-view">
+        <div class="welcome-container">
+            <h1 class="welcome-title">EnergyAdvisor</h1>
+            <p class="welcome-subtitle">AI-Powered Home Energy Advisory System</p>
+            
+            <div class="profile-grid">
+                <!-- Priya Profile Card -->
+                <div class="profile-card" data-user-id="usr_001">
+                    <div class="avatar avatar-priya">P</div>
+                    <h3 class="profile-name">Priya</h3>
+                    <p class="profile-city">Bangalore</p>
+                    <button class="btn-continue">Continue</button>
+                </div>
+                
+                <!-- Rahul Profile Card -->
+                <div class="profile-card" data-user-id="usr_002">
+                    <div class="avatar avatar-rahul">R</div>
+                    <h3 class="profile-name">Rahul</h3>
+                    <p class="profile-city">Chennai</p>
+                    <button class="btn-continue">Continue</button>
+                </div>
+                
+                <!-- Anita Profile Card -->
+                <div class="profile-card" data-user-id="usr_003">
+                    <div class="avatar avatar-anita">A</div>
+                    <h3 class="profile-name">Anita</h3>
+                    <p class="profile-city">Delhi</p>
+                    <button class="btn-continue">Continue</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="container">
-        <!-- Header -->
-        <header>
-            <div class="logo-area">
-                <div class="logo-icon">
-                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M13 10h7L10.5 21v-7h-7L13.5 3v7z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="logo-title">EnergyAdvisor</h1>
-                </div>
-                <div class="badge-ai">
-                    <span class="pulse-dot"></span>
-                    <span>AI Active</span>
-                </div>
-            </div>
-            
-            <!-- Dropdown user switcher -->
-            <div class="controls-area">
-                <span class="select-label">Select User:</span>
-                <select id="userSelector" class="user-select">
-                    <!-- Dynamic Loading -->
-                </select>
-            </div>
-        </header>
-
-        <!-- Metrics Cards -->
-        <section class="summary-row">
-            <!-- Current Month (May 2026) Card -->
-            <div class="card summary-card current">
-                <div>
-                    <h3 class="card-label">Current Bill (May 2026)</h3>
-                    <div class="card-value" id="currentBillVal">₹0.00</div>
-                </div>
-                <div class="card-subtext" id="currentConsumptionVal">0.0 kWh consumed</div>
-            </div>
-
-            <!-- Previous Month (April 2026) Card -->
-            <div class="card summary-card previous">
-                <div>
-                    <h3 class="card-label">Previous Bill (April 2026)</h3>
-                    <div class="card-value" id="previousBillVal">₹0.00</div>
-                </div>
-                <div class="card-subtext" id="previousConsumptionVal">0.0 kWh consumed</div>
-            </div>
-
-            <!-- Change Percentage Card -->
-            <div class="card summary-card change" id="changeCard">
-                <div>
-                    <h3 class="card-label">Bill Fluctuations</h3>
-                    <div class="card-value" id="changeVal">
-                        0.0%
+    <!-- Dashboard View -->
+    <div id="dashboardView" class="dashboard-view" style="display: none;">
+        <div class="container">
+            <!-- Header -->
+            <header>
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 10h7L10.5 21v-7h-7L13.5 3v7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="logo-title">EnergyAdvisor</h1>
+                    </div>
+                    <div class="badge-ai">
+                        <span class="pulse-dot"></span>
+                        <span>AI Active</span>
                     </div>
                 </div>
-                <div class="card-subtext" id="changeSubtext">Compared to last month</div>
-            </div>
-        </section>
-
-        <!-- Main Trend Chart and Appliance Section -->
-        <section class="mid-grid">
-            <!-- Left: Historical Consumption Trend Chart -->
-            <div class="card chart-card">
-                <div class="chart-header">
-                    <h3 class="card-title">Consumption History (kwh)</h3>
+                
+                <!-- Switch User Area -->
+                <div class="controls-area">
+                    <button id="switchUserBtn" class="btn-switch-user">
+                        <svg style="width: 14px; height: 14px; fill: currentColor; margin-right: 0.15rem;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/>
+                        </svg>
+                        <span>Switch User</span>
+                    </button>
                 </div>
-                <div class="chart-container">
-                    <canvas id="consumptionChart"></canvas>
-                </div>
-            </div>
+            </header>
 
-            <!-- Right: Appliance Load Breakdown -->
-            <div class="card">
-                <h3 class="card-title">Estimated Appliance Usage</h3>
-                <p class="card-subtext" style="margin-bottom: 1rem;">Based on estimated hours per month</p>
-                <div id="applianceList" class="appliance-list">
-                    <!-- Dynamic Loading -->
-                </div>
-            </div>
-        </section>
-
-        <!-- Bottom Insights Row -->
-        <section class="bottom-grid">
-            <!-- AI Analysis Description -->
-            <div class="card insight-card ai-explanation">
-                <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
-                    <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"/>
-                    </svg>
-                    <span>AI Advisory Summary</span>
-                </h3>
-                <div id="explanationBox" class="explanation-text">
-                    <!-- Dynamic text -->
-                </div>
-            </div>
-
-            <!-- AI Savings Tips Checklist -->
-            <div class="card insight-card">
-                <h3 class="card-title" style="color: var(--success); display: flex; align-items: center; gap: 0.5rem;">
-                    <svg style="width: 20px; height: 20px; fill: var(--success);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
-                    </svg>
-                    <span>Dynamic Saving Advisory</span>
-                </h3>
-                <div id="tipsBox" class="tips-list">
-                    <!-- Dynamic tips -->
-                </div>
-            </div>
-        </section>
-
-        <!-- EnergyAdvisor AI Chat Section -->
-        <section class="chat-section" style="margin-top: 1.5rem; margin-bottom: 1rem;">
-            <div class="card" style="border-color: rgba(59, 130, 246, 0.2); box-shadow: 0 0 20px rgba(59, 130, 246, 0.01) inset; position: relative;">
-                <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
-                    <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
-                    </svg>
-                    <span>Ask EnergyAdvisor</span>
-                </h3>
-                <div class="chat-container-layout">
-                    <div id="chatHistory" style="max-height: 250px; overflow-y: auto; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
-                        <!-- Chat messages will dynamically appear here -->
+            <!-- Metrics Cards -->
+            <section class="summary-row">
+                <!-- Current Month (June 2026) Card -->
+                <div class="card summary-card current">
+                    <div>
+                        <h3 class="card-label">Current Bill (June 2026)</h3>
+                        <div class="card-value" id="currentBillVal">₹0.00</div>
                     </div>
-                    <div id="chatLoading" style="display: none; align-items: center; gap: 0.5rem; margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.875rem;">
-                        <span class="typing-indicator-dot"></span>
-                        <span class="typing-indicator-dot"></span>
-                        <span class="typing-indicator-dot"></span>
-                        <span style="margin-left: 0.25rem;">Thinking...</span>
+                    <div class="card-subtext" id="currentConsumptionVal">0.0 kWh consumed</div>
+                </div>
+
+                <!-- Previous Month (May 2026) Card -->
+                <div class="card summary-card previous">
+                    <div>
+                        <h3 class="card-label">Previous Bill (May 2026)</h3>
+                        <div class="card-value" id="previousBillVal">₹0.00</div>
                     </div>
-                    <div style="display: flex; gap: 0.75rem; align-items: center;">
-                        <input type="text" id="chatInput" placeholder="Ask EnergyAdvisor" style="flex-grow: 1; background-color: var(--bg-surface); border: 1px solid var(--border-card); color: var(--text-primary); padding: 0.75rem 1rem; border-radius: 10px; font-family: var(--font-body); font-size: 0.95rem; outline: none; transition: var(--transition-smooth);" />
-                        <button id="askBtn" style="background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%); border: none; color: white; padding: 0.75rem 1.5rem; border-radius: 10px; font-family: var(--font-display); font-weight: 600; cursor: pointer; transition: var(--transition-smooth); box-shadow: 0 4px 12px var(--primary-glow); display: flex; align-items: center; gap: 0.5rem; white-space: nowrap;">
-                            <span>Ask AI</span>
-                        </button>
+                    <div class="card-subtext" id="previousConsumptionVal">0.0 kWh consumed</div>
+                </div>
+
+                <!-- Change Percentage Card -->
+                <div class="card summary-card change" id="changeCard">
+                    <div>
+                        <h3 class="card-label">Bill Fluctuations</h3>
+                        <div class="card-value" id="changeVal">
+                            0.0%
+                        </div>
+                    </div>
+                    <div class="card-subtext" id="changeSubtext">Compared to last month</div>
+                </div>
+            </section>
+
+            <!-- Main Trend Chart and Appliance Section -->
+            <section class="mid-grid">
+                <!-- Left: Historical Consumption Trend Chart -->
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3 class="card-title">Consumption History (kwh)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="consumptionChart"></canvas>
                     </div>
                 </div>
-            </div>
-        </section>
+
+                <!-- Right: Appliance Load Breakdown -->
+                <div class="card">
+                    <h3 class="card-title">Estimated Appliance Usage</h3>
+                    <p class="card-subtext" style="margin-bottom: 0.75rem;">Based on estimated hours per month</p>
+                    <div id="applianceList" class="appliance-list">
+                        <!-- Dynamic Loading -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bottom Insights Row -->
+            <section class="bottom-grid">
+                <!-- AI Analysis Description -->
+                <div class="card insight-card ai-explanation">
+                    <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
+                        <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"/>
+                        </svg>
+                        <span>AI Advisory Summary</span>
+                    </h3>
+                    <div id="explanationBox" class="explanation-text">
+                        <!-- Dynamic text -->
+                    </div>
+                </div>
+
+                <!-- AI Savings Tips Checklist -->
+                <div class="card insight-card">
+                    <h3 class="card-title" style="color: var(--success); display: flex; align-items: center; gap: 0.5rem;">
+                        <svg style="width: 20px; height: 20px; fill: var(--success);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
+                        </svg>
+                        <span>Dynamic Saving Advisory</span>
+                    </h3>
+                    <div id="tipsBox" class="tips-list">
+                        <!-- Dynamic tips -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- EnergyAdvisor AI Chat Section -->
+            <section class="chat-section" style="margin-top: 1.25rem; margin-bottom: 1rem;">
+                <div class="card chat-card-container">
+                    <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                        </svg>
+                        <span>Ask EnergyAdvisor</span>
+                    </h3>
+                    <div class="chat-container-layout">
+                        <div id="chatHistory">
+                            <!-- Chat messages will dynamically appear here -->
+                        </div>
+                        <div id="chatLoading" style="display: none; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; color: var(--text-secondary); font-size: 0.875rem;">
+                            <span class="typing-indicator-dot"></span>
+                            <span class="typing-indicator-dot"></span>
+                            <span class="typing-indicator-dot"></span>
+                            <span style="margin-left: 0.25rem;">Thinking...</span>
+                        </div>
+                        <div style="display: flex; gap: 0.75rem; align-items: center;">
+                            <input type="text" id="chatInput" placeholder="Ask EnergyAdvisor" />
+                            <button id="askBtn">
+                                <span>Ask AI</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
     </div>
 
     <!-- Vanilla Javascript Logic -->
     <script>
         // Core variables
         let chartInstance = null;
-        const loadingOverlay = document.getElementById('loadingOverlay');
-        const userSelector = document.getElementById('userSelector');
+        let activeUserId = null;
+
+        const welcomeView = document.getElementById('welcomeView');
+        const dashboardView = document.getElementById('dashboardView');
+        const switchUserBtn = document.getElementById('switchUserBtn');
+        const chatHistory = document.getElementById('chatHistory');
+        const chatInput = document.getElementById('chatInput');
+        const askBtn = document.getElementById('askBtn');
+        const chatLoading = document.getElementById('chatLoading');
 
         // Document OnLoad Handler
-        window.addEventListener('DOMContentLoaded', async () => {
-            await initializeUsers();
+        window.addEventListener('DOMContentLoaded', () => {
+            // Wire profile card clicks
+            document.querySelectorAll('.profile-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const userId = card.getAttribute('data-user-id');
+                    selectUser(userId);
+                });
+            });
+
+            // Wire switch user button click
+            switchUserBtn.addEventListener('click', () => {
+                showWelcomeScreen();
+            });
+
+            // Allow sending chat with Enter key
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitChat();
+                }
+            });
+
+            // Wire ask button
+            askBtn.addEventListener('click', submitChat);
         });
 
-        // Step A: Load users & populate dropdown
-        async function initializeUsers() {
-            try {
-                const response = await fetch('/api/users');
-                if (!response.ok) throw new Error('Failed to fetch user profiles');
-                const users = await response.json();
-
-                if (users.length === 0) {
-                    loadingOverlay.querySelector('.loading-text').innerText = "No User Profiles Available.";
-                    return;
-                }
-
-                userSelector.innerHTML = '';
-                users.forEach(user => {
-                    const option = document.createElement('option');
-                    option.value = user.user_id;
-                    option.textContent = user.name;
-                    userSelector.appendChild(option);
-                });
-
-                // Find Priya if available, default to index 0
-                const priya = users.find(u => u.name.toLowerCase().includes('priya'));
-                const defaultUserId = priya ? priya.user_id : users[0].user_id;
-                userSelector.value = defaultUserId;
-
-                // Wire selector change listener
-                userSelector.addEventListener('change', (e) => {
-                    loadAnalysis(e.target.value);
-                });
-
-                // Perform first load
-                await loadAnalysis(defaultUserId);
-
-            } catch (err) {
-                console.error(err);
-                loadingOverlay.querySelector('.loading-text').innerHTML = "Service Unavailable.<br>Could not load user data.";
-            }
+        // Show welcome screen and clear state
+        function showWelcomeScreen() {
+            dashboardView.style.display = 'none';
+            welcomeView.style.display = 'flex';
+            chatHistory.innerHTML = '';
+            activeUserId = null;
         }
 
-        // Step B: Load analytics for a selected user ID
+        // Switch view to dashboard and load user details
+        function selectUser(userId) {
+            activeUserId = userId;
+            welcomeView.style.display = 'none';
+            dashboardView.style.display = 'block';
+            loadAnalysis(userId);
+        }
+
+        // Dual-Phase load: Instant metrics first, then Ollama analytics in background
         async function loadAnalysis(userId) {
-            // Activate loader state
-            loadingOverlay.classList.add('active');
-
             try {
-                const response = await fetch(`/api/analyze/${userId}`);
-                if (!response.ok) throw new Error('Analysis pipeline failed.');
-                const data = await response.json();
+                // Phase 1: Fast load (exclude Ollama)
+                const fastResponse = await fetch(`/api/analyze/${userId}?quick=true`);
+                if (!fastResponse.ok) throw new Error('Quick analysis failed');
+                const fastData = await fastResponse.json();
 
-                // 1. Update Cards
-                updateBillSummaryCards(data);
+                if (activeUserId !== userId) return;
 
-                // 2. Render Trend Graph
-                renderHistoricalChart(data.bills);
+                // Render metrics instantly
+                updateBillSummaryCards(fastData);
+                renderHistoricalChart(fastData.bills);
+                renderApplianceLoad(fastData.appliances_breakdown);
 
-                // 3. Update Appliances breakdown
-                renderApplianceLoad(data.appliances_breakdown);
+                // Show lightweight loading spinners inside the AI blocks
+                document.getElementById('explanationBox').innerHTML = `
+                    <div class="card-loader">
+                        <div class="spinner-small"></div>
+                        <span style="font-size: 0.85rem; font-weight: 500;">Analyzing grid data and weather impacts...</span>
+                    </div>
+                `;
 
-                // 4. Populate AI text narrative
-                renderAIExplanation(data.explanation);
+                document.getElementById('tipsBox').innerHTML = `
+                    <div class="card-loader">
+                        <div class="spinner-small"></div>
+                        <span style="font-size: 0.85rem; font-weight: 500;">Curating personalized savings tips...</span>
+                    </div>
+                `;
 
-                // 5. Populate tips
-                renderActionableTips(data.tips);
+                // Phase 2: Background full load (Ollama)
+                const fullResponse = await fetch(`/api/analyze/${userId}`);
+                if (!fullResponse.ok) throw new Error('Full analysis failed');
+                const fullData = await fullResponse.json();
 
-                // Hide loader
-                loadingOverlay.classList.remove('active');
+                if (activeUserId !== userId) return;
+
+                // Render the real AI advisory and tips
+                renderAIExplanation(fullData.explanation);
+                renderActionableTips(fullData.tips);
 
             } catch (err) {
                 console.error(err);
-                alert("An error occurred loading analysis statistics. Please try again.");
-                loadingOverlay.classList.remove('active');
+                if (activeUserId === userId) {
+                    document.getElementById('explanationBox').innerHTML = `<p style="color: var(--danger); font-size: 0.9rem;">An error occurred loading the analysis metrics.</p>`;
+                    document.getElementById('tipsBox').innerHTML = `<p style="color: var(--danger); font-size: 0.9rem;">An error occurred loading savings tips.</p>`;
+                }
             }
         }
 
@@ -890,20 +1026,20 @@
         function updateBillSummaryCards(data) {
             const userBills = data.bills || [];
             
-            // Current month (May 2026) and Previous month (April 2026)
+            // Current month (June 2026) and Previous month (May 2026)
+            const billJune = userBills.find(b => b.billing_period === "June 2026") || {};
             const billMay = userBills.find(b => b.billing_period === "May 2026") || {};
-            const billApril = userBills.find(b => b.billing_period === "April 2026") || {};
 
+            const juneAmount = billJune.amount_inr || 0;
             const mayAmount = billMay.amount_inr || 0;
-            const aprilAmount = billApril.amount_inr || 0;
+            const juneKwh = billJune.consumption_kwh || 0;
             const mayKwh = billMay.consumption_kwh || 0;
-            const aprilKwh = billApril.consumption_kwh || 0;
 
-            document.getElementById('currentBillVal').textContent = `₹${mayAmount.toLocaleString('en-IN')}`;
-            document.getElementById('currentConsumptionVal').textContent = `${mayKwh.toLocaleString('en-IN')} kWh consumed`;
+            document.getElementById('currentBillVal').textContent = `₹${juneAmount.toLocaleString('en-IN')}`;
+            document.getElementById('currentConsumptionVal').textContent = `${juneKwh.toLocaleString('en-IN')} kWh consumed`;
 
-            document.getElementById('previousBillVal').textContent = `₹${aprilAmount.toLocaleString('en-IN')}`;
-            document.getElementById('previousConsumptionVal').textContent = `${aprilKwh.toLocaleString('en-IN')} kWh consumed`;
+            document.getElementById('previousBillVal').textContent = `₹${mayAmount.toLocaleString('en-IN')}`;
+            document.getElementById('previousConsumptionVal').textContent = `${mayKwh.toLocaleString('en-IN')} kWh consumed`;
 
             const changeCard = document.getElementById('changeCard');
             const changeVal = document.getElementById('changeVal');
@@ -917,12 +1053,12 @@
             
             if (amtDelta > 0) {
                 changeCard.classList.add('increase');
-                changeVal.innerHTML = `▲ +${pctDelta}% <span style="font-size: 1.25rem; font-weight: 500; opacity: 0.8; font-family: var(--font-body); margin-left: 0.25rem;">(₹${amtDelta.toLocaleString('en-IN')})</span>`;
-                changeSubtext.textContent = `Increased by ₹${amtDelta.toLocaleString('en-IN')} vs April`;
+                changeVal.innerHTML = `▲ +${pctDelta}% <span style="font-size: 1.15rem; font-weight: 500; opacity: 0.8; font-family: var(--font-body); margin-left: 0.25rem;">(₹${amtDelta.toLocaleString('en-IN')})</span>`;
+                changeSubtext.textContent = `Increased by ₹${amtDelta.toLocaleString('en-IN')} vs May`;
             } else if (amtDelta < 0) {
                 changeCard.classList.add('decrease');
-                changeVal.innerHTML = `▼ ${pctDelta}% <span style="font-size: 1.25rem; font-weight: 500; opacity: 0.8; font-family: var(--font-body); margin-left: 0.25rem;">(₹${Math.abs(amtDelta).toLocaleString('en-IN')})</span>`;
-                changeSubtext.textContent = `Decreased by ₹${Math.abs(amtDelta).toLocaleString('en-IN')} vs April`;
+                changeVal.innerHTML = `▼ ${pctDelta}% <span style="font-size: 1.15rem; font-weight: 500; opacity: 0.8; font-family: var(--font-body); margin-left: 0.25rem;">(₹${Math.abs(amtDelta).toLocaleString('en-IN')})</span>`;
+                changeSubtext.textContent = `Decreased by ₹${Math.abs(amtDelta).toLocaleString('en-IN')} vs May`;
             } else {
                 changeVal.textContent = '0.0%';
                 changeSubtext.textContent = 'No billing variation';
@@ -953,11 +1089,6 @@
             const kwhValues = sortedBills.map(b => b.consumption_kwh);
             const inrValues = sortedBills.map(b => b.amount_inr);
 
-            // Construct nice blue to cyber gradient
-            const gradient = chartContext.createLinearGradient(0, 0, 0, 250);
-            gradient.addColorStop(0, '#3b82f6');
-            gradient.addColorStop(1, 'rgba(59, 130, 246, 0.1)');
-
             chartInstance = new Chart(chartContext, {
                 type: 'bar',
                 data: {
@@ -966,10 +1097,10 @@
                         {
                             label: 'Monthly kWh',
                             data: kwhValues,
-                            backgroundColor: gradient,
-                            borderColor: '#3b82f6',
-                            borderWidth: 1.5,
-                            borderRadius: 6,
+                            backgroundColor: '#2563eb',
+                            borderColor: '#2563eb',
+                            borderWidth: 1,
+                            borderRadius: 4,
                             borderSkipped: false,
                             yAxisID: 'y'
                         }
@@ -981,12 +1112,12 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0f1424',
-                            titleFont: { family: 'Outfit', size: 13, weight: 'bold' },
-                            bodyFont: { family: 'Inter', size: 12 },
-                            borderColor: 'rgba(255,255,255,0.08)',
+                            backgroundColor: '#18181b',
+                            titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 11 },
+                            borderColor: '#27272a',
                             borderWidth: 1,
-                            padding: 10,
+                            padding: 8,
                             displayColors: false,
                             callbacks: {
                                 label: function(context) {
@@ -1004,11 +1135,11 @@
                     scales: {
                         x: {
                             grid: { display: false, drawBorder: false },
-                            ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } }
+                            ticks: { color: '#a1a1aa', font: { family: 'Inter', size: 10 } }
                         },
                         y: {
-                            grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
-                            ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } }
+                            grid: { color: '#27272a', drawBorder: false },
+                            ticks: { color: '#a1a1aa', font: { family: 'Inter', size: 10 } }
                         }
                     }
                 }
@@ -1034,13 +1165,12 @@
                 appItem.innerHTML = `
                     <div class="appliance-meta" style="align-items: flex-start;">
                         <div>
-                            <span class="appliance-name">${app.name}</span>
-                            <span class="appliance-sub">(${app.wattage}W · ${app.daily_usage_hours} hrs/day)</span>
+                            <span class="appliance-name" style="font-size: 0.85rem;">${app.name}</span>
+                            <span class="appliance-sub">(${app.wattage}W · ${app.daily_usage_hours}h/d)</span>
                         </div>
-                        <div class="appliance-units" style="text-align: right; display: flex; flex-direction: column; align-items: flex-end;">
-                            <div>${app.estimated_monthly_consumption_kwh} kWh/month</div>
-                            <div class="appliance-sub" style="margin-top: 0.15rem; font-weight: 500;">Approx. Cost: ₹${Math.round(app.estimated_monthly_cost_inr).toLocaleString('en-IN')}/month</div>
-                            <div class="appliance-sub" style="margin-top: 0.1rem; font-size: 0.725rem; color: var(--text-muted);">${percent}% of total estimated appliance cost</div>
+                        <div class="appliance-units" style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; font-size: 0.8rem;">
+                            <div>${app.estimated_monthly_consumption_kwh} kWh</div>
+                            <div class="appliance-sub" style="margin-top: 0.1rem; font-weight: 500;">₹${Math.round(app.estimated_monthly_cost_inr).toLocaleString('en-IN')}/m</div>
                         </div>
                     </div>
                     <div class="progress-bar-container">
@@ -1052,8 +1182,9 @@
 
                 // Trigger smooth progress animation
                 setTimeout(() => {
-                    appItem.querySelector('.progress-bar').style.width = `${percent}%`;
-                }, 100);
+                    const bar = appItem.querySelector('.progress-bar');
+                    if (bar) bar.style.width = `${percent}%`;
+                }, 50);
             });
         }
 
@@ -1093,28 +1224,11 @@
             });
         }
 
-        // Wire chat section event listeners
-        const chatInput = document.getElementById('chatInput');
-        const askBtn = document.getElementById('askBtn');
-        const chatHistory = document.getElementById('chatHistory');
-        const chatLoading = document.getElementById('chatLoading');
-
-        // Allow sending with Enter key
-        chatInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                submitChat();
-            }
-        });
-
-        askBtn.addEventListener('click', submitChat);
-
         async function submitChat() {
             const question = chatInput.value.trim();
             if (!question) return;
 
-            const userId = userSelector.value;
-            if (!userId) return;
+            if (!activeUserId) return;
 
             // Clear input box
             chatInput.value = '';
@@ -1136,7 +1250,7 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ user_id: userId, question: question })
+                    body: JSON.stringify({ user_id: activeUserId, question: question })
                 });
 
                 const data = await response.json();
@@ -1167,11 +1281,6 @@
             chatHistory.appendChild(msgDiv);
             chatHistory.scrollTop = chatHistory.scrollHeight;
         }
-
-        // Clear chat history when user changes
-        userSelector.addEventListener('change', () => {
-            chatHistory.innerHTML = '';
-        });
     </script>
 </body>
 </html>

@@ -31,6 +31,12 @@
         "avg_temp_c": 30.5,
         "humidity_pct": 52,
         "weather_condition": "Pre-monsoon Showers"
+      },
+      {
+        "month": "June 2026",
+        "avg_temp_c": 25.0,
+        "humidity_pct": 68,
+        "weather_condition": "Monsoon Showers"
       }
     ]
   },
@@ -66,6 +72,12 @@
         "avg_temp_c": 34.0,
         "humidity_pct": 74,
         "weather_condition": "Scorching"
+      },
+      {
+        "month": "June 2026",
+        "avg_temp_c": 33.0,
+        "humidity_pct": 70,
+        "weather_condition": "Hot & Windy"
       }
     ]
   },
@@ -101,6 +113,12 @@
         "avg_temp_c": 38.5,
         "humidity_pct": 28,
         "weather_condition": "Extremely Hot (Loo)"
+      },
+      {
+        "month": "June 2026",
+        "avg_temp_c": 33.0,
+        "humidity_pct": 52,
+        "weather_condition": "Dusty & Hot"
       }
     ]
   }
