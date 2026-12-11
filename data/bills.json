@@ -5,7 +5,10 @@
     "billing_period": "January 2026",
     "consumption_kwh": 320.5,
     "amount_inr": 2150.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_002",
@@ -13,7 +16,10 @@
     "billing_period": "February 2026",
     "consumption_kwh": 290.0,
     "amount_inr": 1890.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_003",
@@ -21,7 +27,10 @@
     "billing_period": "March 2026",
     "consumption_kwh": 350.2,
     "amount_inr": 2450.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_004",
@@ -29,7 +38,10 @@
     "billing_period": "April 2026",
     "consumption_kwh": 410.0,
     "amount_inr": 3100.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_005",
@@ -37,7 +49,10 @@
     "billing_period": "May 2026",
     "consumption_kwh": 430.5,
     "amount_inr": 3310.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_016",
@@ -45,7 +60,79 @@
     "billing_period": "June 2026",
     "consumption_kwh": 360.0,
     "amount_inr": 2730.00,
-    "payment_status": "Unpaid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_019",
+    "user_id": "usr_001",
+    "billing_period": "July 2026",
+    "consumption_kwh": 340.0,
+    "amount_inr": 2580.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_022",
+    "user_id": "usr_001",
+    "billing_period": "August 2026",
+    "consumption_kwh": 310.0,
+    "amount_inr": 2280.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_025",
+    "user_id": "usr_001",
+    "billing_period": "September 2026",
+    "consumption_kwh": 300.0,
+    "amount_inr": 2132.50,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_028",
+    "user_id": "usr_001",
+    "billing_period": "October 2026",
+    "consumption_kwh": 315.0,
+    "amount_inr": 2255.50,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_031",
+    "user_id": "usr_001",
+    "billing_period": "November 2026",
+    "consumption_kwh": 325.0,
+    "amount_inr": 2337.50,
+    "payment_status": "Unpaid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_034",
+    "user_id": "usr_001",
+    "billing_period": "December 2026",
+    "consumption_kwh": 122.0,
+    "amount_inr": null,
+    "payment_status": "Estimated (Month-to-Date)",
+    "record_type": "month_to_date",
+    "is_partial": true,
+    "is_synthetic": true,
+    "as_of_date": "2026-12-11",
+    "days_elapsed": 11,
+    "days_in_month": 31
   },
   {
     "bill_id": "bill_006",
@@ -53,7 +140,10 @@
     "billing_period": "January 2026",
     "consumption_kwh": 450.0,
     "amount_inr": 3800.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_007",
@@ -61,7 +151,10 @@
     "billing_period": "February 2026",
     "consumption_kwh": 420.0,
     "amount_inr": 3480.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_008",
@@ -69,7 +162,10 @@
     "billing_period": "March 2026",
     "consumption_kwh": 480.0,
     "amount_inr": 4150.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_009",
@@ -77,7 +173,10 @@
     "billing_period": "April 2026",
     "consumption_kwh": 550.0,
     "amount_inr": 4900.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_010",
@@ -85,7 +184,10 @@
     "billing_period": "May 2026",
     "consumption_kwh": 590.0,
     "amount_inr": 5350.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_017",
@@ -93,7 +195,79 @@
     "billing_period": "June 2026",
     "consumption_kwh": 520.0,
     "amount_inr": 4700.00,
-    "payment_status": "Unpaid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_020",
+    "user_id": "usr_002",
+    "billing_period": "July 2026",
+    "consumption_kwh": 540.0,
+    "amount_inr": 4850.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_023",
+    "user_id": "usr_002",
+    "billing_period": "August 2026",
+    "consumption_kwh": 620.0,
+    "amount_inr": 5600.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_026",
+    "user_id": "usr_002",
+    "billing_period": "September 2026",
+    "consumption_kwh": 560.0,
+    "amount_inr": 5020.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_029",
+    "user_id": "usr_002",
+    "billing_period": "October 2026",
+    "consumption_kwh": 430.0,
+    "amount_inr": 3680.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_032",
+    "user_id": "usr_002",
+    "billing_period": "November 2026",
+    "consumption_kwh": 510.0,
+    "amount_inr": 4520.00,
+    "payment_status": "Unpaid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_035",
+    "user_id": "usr_002",
+    "billing_period": "December 2026",
+    "consumption_kwh": 178.0,
+    "amount_inr": null,
+    "payment_status": "Estimated (Month-to-Date)",
+    "record_type": "month_to_date",
+    "is_partial": true,
+    "is_synthetic": true,
+    "as_of_date": "2026-12-11",
+    "days_elapsed": 11,
+    "days_in_month": 31
   },
   {
     "bill_id": "bill_011",
@@ -101,7 +275,10 @@
     "billing_period": "January 2026",
     "consumption_kwh": 510.0,
     "amount_inr": 4250.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_012",
@@ -109,7 +286,10 @@
     "billing_period": "February 2026",
     "consumption_kwh": 400.0,
     "amount_inr": 3120.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_013",
@@ -117,7 +297,10 @@
     "billing_period": "March 2026",
     "consumption_kwh": 380.0,
     "amount_inr": 2910.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_014",
@@ -125,7 +308,10 @@
     "billing_period": "April 2026",
     "consumption_kwh": 600.0,
     "amount_inr": 5300.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_015",
@@ -133,7 +319,10 @@
     "billing_period": "May 2026",
     "consumption_kwh": 750.0,
     "amount_inr": 6950.00,
-    "payment_status": "Paid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
   },
   {
     "bill_id": "bill_018",
@@ -141,6 +330,78 @@
     "billing_period": "June 2026",
     "consumption_kwh": 640.0,
     "amount_inr": 5800.00,
-    "payment_status": "Unpaid"
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_021",
+    "user_id": "usr_003",
+    "billing_period": "July 2026",
+    "consumption_kwh": 580.0,
+    "amount_inr": 5150.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_024",
+    "user_id": "usr_003",
+    "billing_period": "August 2026",
+    "consumption_kwh": 690.0,
+    "amount_inr": 6300.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_027",
+    "user_id": "usr_003",
+    "billing_period": "September 2026",
+    "consumption_kwh": 570.0,
+    "amount_inr": 5050.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_030",
+    "user_id": "usr_003",
+    "billing_period": "October 2026",
+    "consumption_kwh": 410.0,
+    "amount_inr": 3420.00,
+    "payment_status": "Paid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_033",
+    "user_id": "usr_003",
+    "billing_period": "November 2026",
+    "consumption_kwh": 535.0,
+    "amount_inr": 4750.00,
+    "payment_status": "Unpaid",
+    "record_type": "completed",
+    "is_partial": false,
+    "is_synthetic": true
+  },
+  {
+    "bill_id": "bill_036",
+    "user_id": "usr_003",
+    "billing_period": "December 2026",
+    "consumption_kwh": 235.0,
+    "amount_inr": null,
+    "payment_status": "Estimated (Month-to-Date)",
+    "record_type": "month_to_date",
+    "is_partial": true,
+    "is_synthetic": true,
+    "as_of_date": "2026-12-11",
+    "days_elapsed": 11,
+    "days_in_month": 31
   }
 ]

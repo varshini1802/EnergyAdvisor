@@ -1,496 +1,235 @@
-import os
-import json
-import requests
-from flask import Flask, jsonify, render_template, request
+from datetime import datetime, timezone, timedelta
+from flask import Flask, Response, jsonify, render_template, request
 from dotenv import load_dotenv
+import requests
 
-# Load environment variables from .env file
+from services.weather_service import fetch_live_weather
+from services.llm_service import generate_with_ollama, extract_combined_response
+from services.energy_engine import (
+    AGENT_THRESHOLDS,
+    build_chat_fallback_answer,
+    build_december_mtd_summary,
+    build_deterministic_advisory,
+    calculate_appliance_breakdown,
+    calculate_tiered_tariff,
+    get_historical_weather_comparison,
+    get_latest_two_completed_months,
+    load_alert_history,
+    load_data,
+    record_alert_event_if_new,
+    split_user_bills,
+)
+from services.report_service import generate_household_pdf_report
+
 load_dotenv()
 
-# Initialize the Flask application
 app = Flask(__name__)
 
-# Load dataset tables once during application startup
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
+IST = timezone(timedelta(hours=5, minutes=30))
 
-def load_data_file(filename):
-    """
-    Helper function to load data from JSON files located in the data directory.
-    Returns the parsed JSON data, or an empty list if there's an error.
-    """
-    filepath = os.path.join(DATA_DIR, filename)
-    try:
-        if os.path.exists(filepath):
-            with open(filepath, 'r', encoding='utf-8') as f:
-                return json.load(f)
-        else:
-            print(f"Error: {filepath} does not exist.")
-            return []
-    except Exception as e:
-        print(f"Error reading {filename}: {e}")
-        return []
-
-# Preloaded dataset caches
-USERS_DATA = load_data_file('users.json')
-BILLS_DATA = load_data_file('bills.json')
-WEATHER_DATA = load_data_file('weather.json')
-TARIFF_DATA = load_data_file('tariff.json')
-
-# Cache for final analysis results
+# In-memory caches for computed analysis and agent outputs
 ANALYSIS_CACHE = {}
-
-# Fine-grained calculation caches
-APPLIANCE_CALCS_CACHE = {}
-WEATHER_CALCS_CACHE = {}
-TARIFF_CALCS_CACHE = {}
-
-# --- Reusable helper function to generate response using Ollama local API ---
-
-def generate_with_ollama(prompt, format=None):
-    """
-    Helper function to generate response using Ollama local API with llama3.1:latest.
-    """
-    print("Generating response using Ollama...")
-    url = "http://127.0.0.1:11434/api/generate"
-    payload = {
-        "model": "llama3.1:latest",
-        "prompt": prompt,
-        "stream": False
-    }
-    if format:
-        payload["format"] = format
-    
-    response = requests.post(url, json=payload, timeout=(0.5, 120.0))
-    response.raise_for_status()
-    response_json = response.json()
-    response_text = response_json.get("response", "")
-    print("Raw Ollama response:")
-    print(response_text)
-    print("Ollama response received successfully")
-    return response_text
-
-def extract_combined_response(response_text):
-    """
-    Safely extract the explanation and tips from the combined Ollama response.
-    """
-    if not response_text:
-        return None
-    
-    start_idx = response_text.find('{')
-    end_idx = response_text.rfind('}')
-    
-    if start_idx != -1 and end_idx != -1 and end_idx > start_idx:
-        json_str = response_text[start_idx:end_idx + 1]
-        try:
-            data = json.loads(json_str)
-            if isinstance(data, dict) and "explanation" in data and "tips" in data:
-                return data
-        except json.JSONDecodeError as e:
-            print(f"JSONDecodeError parsing response substring: {e}")
-            
-    try:
-        data = json.loads(response_text.strip())
-        if isinstance(data, dict) and "explanation" in data and "tips" in data:
-            return data
-    except json.JSONDecodeError as e:
-        print(f"JSONDecodeError parsing entire response: {e}")
-        
-    return None
+AGENT_CACHE = {}
 
 
-
-# --- Helper Functions ---
-
-def load_data(filename):
-    """
-    Helper function to load data from JSON files located in the data directory.
-    Returns the preloaded memory data to avoid repeated disk reads.
-    """
-    if filename == 'users.json':
-        return USERS_DATA
-    elif filename == 'bills.json':
-        return BILLS_DATA
-    elif filename == 'weather.json':
-        return WEATHER_DATA
-    elif filename == 'tariff.json':
-        return TARIFF_DATA
-    return load_data_file(filename)
-
-
-def get_highest_slab_reached(consumption_kwh, slabs):
-    """
-    Helper to identify the highest tariff slab reached based on monthly consumption in kWh.
-    """
-    if not slabs:
-        return None
-    highest_slab = None
-    for slab in slabs:
-        min_val = slab.get("min_kwh", 0)
-        # If consumption is at or above the slab's minimum, it has reached/passed this slab
-        if consumption_kwh >= min_val:
-            highest_slab = slab
-    return highest_slab
-
-
-def get_tariff_calculations(city, consumption_kwh):
-    """
-    Resolves the tariff information and highest slab rate reached for a city and consumption level.
-    """
-    key = (city.lower(), consumption_kwh)
-    if key in TARIFF_CALCS_CACHE:
-        return TARIFF_CALCS_CACHE[key]
-    
-    tariff = load_data('tariff.json')
-    city_tariff = next((t for t in tariff if t.get("city", "").lower() == city.lower()), None)
-    provider = city_tariff.get("provider", "Local Utility") if city_tariff else "Local Utility"
-    fixed_charge = city_tariff.get("fixed_charge_inr", 0.0) if city_tariff else 0.0
-    
-    slabs = city_tariff.get("slabs", []) if city_tariff else []
-    slab = get_highest_slab_reached(consumption_kwh, slabs)
-    rate = slab.get("rate_per_kwh", 0.0) if slab else 0.0
-    
-    result = {
-        "provider": provider,
-        "fixed_charge": fixed_charge,
-        "slab": slab,
-        "rate": rate
-    }
-    TARIFF_CALCS_CACHE[key] = result
-    return result
-
-
-def get_appliance_breakdown(user_id, rate_june, user_appliances):
-    """
-    Calculates monthly cost and units consumed per appliance.
-    """
-    key = (user_id, rate_june)
-    if key in APPLIANCE_CALCS_CACHE:
-        return APPLIANCE_CALCS_CACHE[key]
-    
-    appliances_breakdown = []
-    top_appliance_name = None
-    max_appliance_units = -1.0
-
-    for app in user_appliances:
-        name = app.get("name", "Unknown Appliance")
-        wattage = app.get("wattage", 0)
-        hours = app.get("daily_usage_hours", 0.0)
-        
-        # Estimate monthly consumption in kWh
-        est_units = (wattage * hours * 30) / 1000.0
-        est_units_rounded = round(est_units, 2)
-        
-        # Formula: estimated_monthly_cost_inr = estimated_monthly_consumption_kwh * current_month_tariff_rate
-        estimated_monthly_cost_inr = round(est_units_rounded * rate_june, 2)
-        
-        appliances_breakdown.append({
-            "name": name,
-            "wattage": wattage,
-            "daily_usage_hours": hours,
-            "estimated_monthly_consumption_kwh": est_units_rounded,
-            "estimated_monthly_cost_inr": estimated_monthly_cost_inr
-        })
-
-        # Identify highest consuming appliance
-        if est_units > max_appliance_units:
-            max_appliance_units = est_units
-            top_appliance_name = name
-            
-    result = (appliances_breakdown, top_appliance_name, max_appliance_units)
-    APPLIANCE_CALCS_CACHE[key] = result
-    return result
-
-
-def get_weather_calculations(city, month_prev="May 2026", month_curr="June 2026"):
-    """
-    Retrieves weather records and calculates the temperature and humidity deltas.
-    """
-    key = (city.lower(), month_prev, month_curr)
-    if key in WEATHER_CALCS_CACHE:
-        return WEATHER_CALCS_CACHE[key]
-    
-    weather = load_data('weather.json')
-    city_weather = next((w for w in weather if w.get("city", "").lower() == city.lower()), None)
-    weather_prev = None
-    weather_curr = None
-    if city_weather:
-        weather_history = city_weather.get("history", [])
-        weather_prev = next((h for h in weather_history if h.get("month") == month_prev), None)
-        weather_curr = next((h for h in weather_history if h.get("month") == month_curr), None)
-
-    temp_delta = 0.0
-    humidity_delta = 0.0
-    cond_prev = "Unknown"
-    cond_curr = "Unknown"
-
-    if weather_prev and weather_curr:
-        temp_delta = weather_curr.get("avg_temp_c", 0.0) - weather_prev.get("avg_temp_c", 0.0)
-        humidity_delta = weather_curr.get("humidity_pct", 0) - weather_prev.get("humidity_pct", 0)
-        cond_prev = weather_prev.get("weather_condition", "Unknown")
-        cond_curr = weather_curr.get("weather_condition", "Unknown")
-        
-    result = {
-        "weather_prev": weather_prev,
-        "weather_curr": weather_curr,
-        "temp_delta": temp_delta,
-        "humidity_delta": humidity_delta,
-        "cond_prev": cond_prev,
-        "cond_curr": cond_curr
-    }
-    WEATHER_CALCS_CACHE[key] = result
-    return result
-
-
-# --- Routes ---
-
-@app.route('/')
-def index():
-    """
-    Route: GET /
-    Renders the main index.html frontend page.
-    """
-    return render_template('index.html')
-
-@app.route('/api/users', methods=['GET'])
-def get_users():
-    """
-    Route: GET /api/users
-    Loads and returns all users available in the dataset.
-    """
-    try:
-        users = load_data('users.json')
-        return jsonify(users)
-    except Exception as e:
-        return jsonify({"error": f"Failed to retrieve users: {str(e)}"}), 500
+def get_user_or_none(user_id):
+    users = load_data("users.json")
+    return next((u for u in users if u.get("user_id") == user_id), None)
 
 
 def perform_analysis(user_id, quick=False):
     """
-    Computes energy metrics, appliance loads, weather updates, and generates AI tips/explanations.
+    Compute deterministic energy metrics, tariff breakdown, appliance usage,
+    historical weather context, December MTD estimates, and optional Llama 3.1 advisory.
     """
-    # Load necessary dataset tables
-    users = load_data('users.json')
-    bills = load_data('bills.json')
-
-    # Find the specific user profile
-    user = next((u for u in users if u.get("user_id") == user_id), None)
+    user = get_user_or_none(user_id)
     if not user:
-        raise ValueError(f"User with ID {user_id} not found.")
+        raise LookupError(f"User with ID {user_id} not found.")
+
+    bills = load_data("bills.json")
+    tariff_data = load_data("tariff.json")
+    weather_data = load_data("weather.json")
 
     city = user.get("city", "Unknown")
-
-    # Get bills associated with this user
+    display_city = user.get("display_city") or city
     user_bills = [b for b in bills if b.get("user_id") == user_id]
-    
-    # We need to compare June 2026 vs May 2026 bills
-    bill_may = next((b for b in user_bills if b.get("billing_period") == "May 2026"), None)
-    bill_june = next((b for b in user_bills if b.get("billing_period") == "June 2026"), None)
 
-    if not bill_may or not bill_june:
-        raise ValueError("Billing records for May 2026 or June 2026 were not found for this user.")
+    completed_bills, partial_bills = split_user_bills(user_bills)
+    month_prev, month_curr = get_latest_two_completed_months(completed_bills)
 
-    # --- Step 1: Bill Analysis ---
-    
-    # 1. Compare June vs May
-    # 2. Calculate bill amount change
-    bill_change_val = bill_june.get("amount_inr", 0.0) - bill_may.get("amount_inr", 0.0)
-    
-    # 3. Calculate unit consumption change
-    unit_change_val = bill_june.get("consumption_kwh", 0.0) - bill_may.get("consumption_kwh", 0.0)
-    
-    # 4. Calculate percentage increase/decrease
-    may_amount = bill_may.get("amount_inr", 0.0)
-    bill_pct_change = ((bill_change_val / may_amount) * 100) if may_amount > 0 else 0.0
-    
-    may_kwh = bill_may.get("consumption_kwh", 0.0)
-    unit_pct_change = ((unit_change_val / may_kwh) * 100) if may_kwh > 0 else 0.0
+    if not month_prev or not month_curr:
+        raise ValueError("Not enough completed billing records found for this user.")
 
-    # Resolve tariffs using cache
-    tariff_may = get_tariff_calculations(city, bill_may.get("consumption_kwh", 0.0))
-    tariff_june = get_tariff_calculations(city, bill_june.get("consumption_kwh", 0.0))
+    bill_prev = next((b for b in completed_bills if b.get("billing_period") == month_prev), None)
+    bill_curr = next((b for b in completed_bills if b.get("billing_period") == month_curr), None)
 
-    provider = tariff_june["provider"]
-    fixed_charge = tariff_june["fixed_charge"]
-    rate_may = tariff_may["rate"]
-    rate_june = tariff_june["rate"]
+    if not bill_prev or not bill_curr:
+        raise ValueError(f"Completed billing records for {month_prev} or {month_curr} were not found.")
 
-    # 5. Estimate appliance monthly consumption using cached helper
-    appliances_breakdown, top_appliance_name, max_appliance_units = get_appliance_breakdown(
-        user_id, rate_june, user.get("appliances", [])
+    prev_kwh = float(bill_prev.get("consumption_kwh", 0.0))
+    curr_kwh = float(bill_curr.get("consumption_kwh", 0.0))
+    prev_amount = float(bill_prev.get("amount_inr", 0.0))
+    curr_amount = float(bill_curr.get("amount_inr", 0.0))
+
+    bill_change_val = curr_amount - prev_amount
+    unit_change_val = curr_kwh - prev_kwh
+    bill_pct_change = ((bill_change_val / prev_amount) * 100.0) if prev_amount > 0 else 0.0
+    unit_pct_change = ((unit_change_val / prev_kwh) * 100.0) if prev_kwh > 0 else 0.0
+
+    # Tiered tariff calculations (separate from supplied synthetic bill records)
+    tariff_prev = calculate_tiered_tariff(city, prev_kwh, tariff_data=tariff_data)
+    tariff_curr = calculate_tiered_tariff(city, curr_kwh, tariff_data=tariff_data)
+
+    # Appliance breakdown for latest completed month vs previous completed month
+    appliance_calc = calculate_appliance_breakdown(
+        user,
+        rate_curr=tariff_curr["rate"],
+        billing_period=month_curr,
+        prev_period=month_prev,
     )
+    appliances_breakdown = appliance_calc["appliances_breakdown"]
+    top_appliance_name = appliance_calc["top_appliance_name"]
+    max_appliance_units = appliance_calc["max_appliance_units"]
 
-    # 6. Calculate weather delta using cached helper
-    weather_info_calc = get_weather_calculations(city, "May 2026", "June 2026")
-    weather_may = weather_info_calc["weather_prev"]
-    weather_june = weather_info_calc["weather_curr"]
-    temp_delta = weather_info_calc["temp_delta"]
-    humidity_delta = weather_info_calc["humidity_delta"]
-    cond_may = weather_info_calc["cond_prev"]
-    cond_june = weather_info_calc["cond_curr"]
+    # Historical monthly weather context (strictly separate from live weather)
+    weather_calc = get_historical_weather_comparison(city, month_prev, month_curr, weather_data=weather_data)
 
-    # Construct structural bill_change data dictionary
+    # December 2026 Month-to-Date partial record & linear projection
+    december_mtd = build_december_mtd_summary(partial_bills, city, tariff_data=tariff_data)
+
     bill_change_data = {
         "amount_change_inr": round(bill_change_val, 2),
         "consumption_change_kwh": round(unit_change_val, 2),
         "amount_pct_change": round(bill_pct_change, 2),
         "consumption_pct_change": round(unit_pct_change, 2),
+        "curr_amount": round(curr_amount, 2),
+        "prev_amount": round(prev_amount, 2),
+        "curr_kwh": round(curr_kwh, 2),
+        "prev_kwh": round(prev_kwh, 2),
         "top_consuming_appliance": top_appliance_name,
         "top_appliance_monthly_kwh": round(max_appliance_units, 2),
-        "weather_temp_delta_c": round(temp_delta, 2),
-        "weather_humidity_delta_pct": round(humidity_delta, 2),
-        "tariff_provider": provider,
-        "tariff_slab_rate_april": rate_may,  # Key name kept for API compatibility with UI
-        "tariff_slab_rate_may": rate_june,   # Key name kept for API compatibility with UI
-        "slab_crossed": (tariff_may["slab"] != tariff_june["slab"])
+        "weather_temp_delta_c": weather_calc["temp_delta"],
+        "weather_humidity_delta_pct": weather_calc["humidity_delta"],
+        "tariff_provider": tariff_curr["provider"],
+        "tariff_slab_rate_april": tariff_prev["rate"],
+        "tariff_slab_rate_may": tariff_curr["rate"],
+        "tariff_slab_rate_prev": tariff_prev["rate"],
+        "tariff_slab_rate_curr": tariff_curr["rate"],
+        "slab_crossed": tariff_prev["slab"] != tariff_curr["slab"],
+        "month_prev": month_prev,
+        "month_curr": month_curr,
     }
 
-    # Pack weather object for API response
     weather_info = {
         "city": city,
-        "april": weather_may,  # Key name kept for API compatibility with UI
-        "may": weather_june,   # Key name kept for API compatibility with UI
-        "temp_delta_c": round(temp_delta, 2),
-        "humidity_delta_pct": round(humidity_delta, 2)
+        "display_city": display_city,
+        "april": weather_calc["weather_prev"],  # Preserved for backward compatibility
+        "may": weather_calc["weather_curr"],    # Preserved for backward compatibility
+        "prev": weather_calc["weather_prev"],
+        "curr": weather_calc["weather_curr"],
+        "temp_delta_c": weather_calc["temp_delta"],
+        "humidity_delta_pct": weather_calc["humidity_delta"],
     }
 
-    # --- Step 2 & 3: Combined LLM Advisor ---
-    
+    tariff_analysis = {
+        "provider": tariff_curr["provider"],
+        "billing_period": month_curr,
+        "consumption_kwh": tariff_curr["consumption_kwh"],
+        "energy_charges_inr": tariff_curr["energy_charges_inr"],
+        "fixed_charge_inr": tariff_curr["fixed_charge_inr"],
+        "other_charges_inr": tariff_curr["other_charges_inr"],
+        "estimated_total_inr": tariff_curr["estimated_total_inr"],
+        "effective_rate_inr": tariff_curr["effective_rate_inr"],
+        "highest_slab_rate_inr": tariff_curr["rate"],
+        "slab_breakdown": tariff_curr["slab_breakdown"],
+        "supplied_bill_inr": round(curr_amount, 2),
+        "is_approximate": tariff_curr["is_approximate"],
+        "missing_inputs": tariff_curr["missing_inputs"],
+        "previous_period_estimate_inr": tariff_prev["estimated_total_inr"],
+        "slab_crossed": tariff_prev["slab"] != tariff_curr["slab"],
+    }
+
     explanation = ""
     tips = []
-    connection_error = False
+    ai_source = "none"
+    llm_available = False
 
     if not quick:
+        weather_prev = weather_calc["weather_prev"]
+        weather_curr = weather_calc["weather_curr"]
+        combined_prompt = (
+            f"You are an expert Home Energy Advisor.\n"
+            f"Analyze the household electricity data below (synthetic demonstration profile).\n"
+            f"Do not invent any numbers; rely strictly on the provided values.\n\n"
+            f"User: {user.get('name')} ({display_city})\n"
+            f"Previous Completed Month ({month_prev}): Bill ₹{curr_amount if False else prev_amount:.2f}, Units {prev_kwh:.1f} kWh\n"
+            f"Latest Completed Month ({month_curr}): Bill ₹{curr_amount:.2f}, Units {curr_kwh:.1f} kWh\n"
+            f"Change: {unit_change_val:+.1f} kWh ({unit_pct_change:+.1f}%), Bill {bill_change_val:+.2f} INR ({bill_pct_change:+.1f}%)\n"
+            f"Highest Consuming Appliance: {top_appliance_name} ({max_appliance_units:.1f} kWh/month)\n"
+            f"Historical Monthly Weather: {month_prev} {weather_prev.get('avg_temp_c') if weather_prev else 'N/A'}°C "
+            f"vs {month_curr} {weather_curr.get('avg_temp_c') if weather_curr else 'N/A'}°C\n"
+            f"Tariff Provider: {tariff_curr['provider']}, Highest Active Slab: ₹{tariff_curr['rate']:.2f}/kWh\n\n"
+            f"Return ONLY valid JSON with no markdown or extra text:\n"
+            f'{{"explanation": "Explain the bill change in 2-3 concise sentences.", '
+            f'"tips": ["Tip 1", "Tip 2", "Tip 3"]}}'
+        )
+
         try:
-            combined_prompt = f"""
-            You are an expert Home Energy Advisor.
-
-            Analyze the household electricity data below.
-
-            User: {user.get('name')}
-            City: {city}
-
-            Previous Month (May 2026)
-            Bill: ₹{bill_may.get('amount_inr')}
-            Units: {bill_may.get('consumption_kwh')} kWh
-
-            Current Month (June 2026)
-            Bill: ₹{bill_june.get('amount_inr')}
-            Units: {bill_june.get('consumption_kwh')} kWh
-
-            Highest Energy Consuming Appliance:
-            {top_appliance_name}
-
-            Estimated Monthly Consumption:
-            {max_appliance_units:.1f} kWh
-
-            Weather:
-            May: {weather_may.get('avg_temp_c')}°C
-            June: {weather_june.get('avg_temp_c')}°C
-
-            Return ONLY valid JSON.
-
-            {{
-                "explanation":"Explain the bill change in a maximum of 3 simple sentences.",
-                "tips":[
-                    "Tip 1",
-                    "Tip 2",
-                    "Tip 3"
-                ]
-            }}
-
-            Do not include markdown.
-            Do not include code blocks.
-            Do not include any extra text.
-            """
-
-            # Single Ollama request
-            response_text = generate_with_ollama(combined_prompt, format="json")
+            response_text = generate_with_ollama(combined_prompt, response_format="json")
             parsed_data = extract_combined_response(response_text)
-            
             if parsed_data:
-                explanation = parsed_data.get("explanation", "").strip()
-                tips = parsed_data.get("tips", [])
-                if not isinstance(tips, list):
-                    tips = []
-            else:
-                print("JSON parsing error: extract_combined_response failed to find a valid JSON object.")
-        except requests.exceptions.ConnectionError as e:
-            print(f"ConnectionError occurred while generating energy analysis using Ollama: {e}")
-            explanation = "Local LLM unavailable. Please start Ollama."
-            tips = ["Local LLM unavailable. Please start Ollama."]
-            connection_error = True
-        except requests.exceptions.Timeout as e:
-            print(f"Timeout error occurred while generating energy analysis using Ollama: {e}")
-            explanation = "Local LLM unavailable. Please start Ollama."
-            tips = ["Local LLM unavailable. Please start Ollama."]
-            connection_error = True
-        except Exception as e:
-            print(f"Generic Exception occurred while generating energy analysis using Ollama: {e}")
+                explanation = (parsed_data.get("explanation") or "").strip()
+                raw_tips = parsed_data.get("tips")
+                if isinstance(raw_tips, list):
+                    tips = [str(t).strip() for t in raw_tips if str(t).strip()][:3]
+                if explanation and len(tips) >= 3:
+                    ai_source = "ollama"
+                    llm_available = True
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.RequestException) as exc:
+            print(f"[Analyze] Ollama unavailable, using deterministic fallback: {exc}")
+        except Exception as exc:
+            print(f"[Analyze] Unexpected error calling Ollama, using deterministic fallback: {exc}")
 
-        # --- Rule-Based Fallback ---
-        if not connection_error:
-            # Generate programmatic explanation if it wasn't successfully produced
+        if not explanation or len(tips) < 3:
+            fallback_expl, fallback_tips = build_deterministic_advisory(
+                user=user,
+                month_prev=month_prev,
+                month_curr=month_curr,
+                bill_prev=bill_prev,
+                bill_curr=bill_curr,
+                bill_change_val=bill_change_val,
+                bill_pct_change=bill_pct_change,
+                unit_change_val=unit_change_val,
+                unit_pct_change=unit_pct_change,
+                top_appliance_name=top_appliance_name,
+                max_appliance_units=max_appliance_units,
+                weather_calc=weather_calc,
+                tariff_prev=tariff_prev,
+                tariff_curr=tariff_curr,
+            )
             if not explanation:
-                direction = "increased" if bill_change_val > 0 else "decreased"
-                change_abs = abs(bill_change_val)
-                
-                explanation_blocks = [
-                    f"Hello {user.get('name')}! Your monthly energy bill has {direction} by {change_abs:.2f} INR ({abs(bill_pct_change):.2f}%) "
-                    f"compared to May 2026. Your consumption shifted from {bill_may.get('consumption_kwh')} kWh to {bill_june.get('consumption_kwh')} kWh, "
-                    f"resulting in a change of {unit_change_val:+.2f} kWh ({unit_pct_change:+.2f}%).",
-                    
-                    f"Based on your home appliances, the {top_appliance_name} is your highest consuming device, "
-                    f"accounting for an estimated {max_appliance_units:.1f} kWh this month. Servicing or managing the hours "
-                    f"of this appliance will yield the highest impact on your bill.",
-                    
-                    f"In terms of climate, {city} shifted from '{cond_may}' in May ({weather_may.get('avg_temp_c')}°C) "
-                    f"to '{cond_june}' in June ({weather_june.get('avg_temp_c')}°C). The temperature difference of {temp_delta:+.1f}°C "
-                    f"corresponds to a higher cooling/power requirement, influencing overall daily usage.",
-                    
-                    f"Regarding tariffs, under your provider {provider}, your June consumption of {bill_june.get('consumption_kwh')} kWh "
-                    f"fell into the rate slab charging {rate_june:.2f} INR/kWh. "
-                    + (f"This is a higher rate than May's slab of {rate_may:.2f} INR/kWh due to crossing the slab boundaries." if rate_june > rate_may else "You remained in the same rate slab as last month.")
-                    + f" Your billing details also include a fixed charge of {fixed_charge:.2f} INR."
-                ]
-                explanation = "\n\n".join(explanation_blocks)
-
-            # Generate programmatic tips if they weren't successfully produced
-            if not tips or len(tips) < 3:
-                if not isinstance(tips, list):
-                    tips = []
-                tips = tips[:3]
-                
-                # Tip 1 (Appliance-specific)
-                if len(tips) < 1:
-                    if "Air Conditioner" in top_appliance_name:
-                        tips.append("Run your Air Conditioner at 24°C instead of lower settings and use ceiling fans to distribute cool air efficiently, reducing its power draw by up to 18%.")
-                    elif "Heater" in top_appliance_name:
-                        tips.append("Lower your heater thermostat by a few degrees and seal drafts around windows and doors to maintain indoor warmth naturally.")
-                    elif "Refrigerator" in top_appliance_name:
-                        tips.append("Ensure your refrigerator has at least 3 inches of ventilation space around it and check that the door seals are tight to prevent cool air leakage.")
-                    else:
-                        tips.append(f"Limit the daily usage hours of your {top_appliance_name} or use smart plug timers to prevent it from drawing standby power.")
-                
-                # Tip 2 (Weather-specific)
-                if len(tips) < 2:
-                    if temp_delta > 0:
-                        tips.append(f"With {city} experiencing a {temp_delta:+.1f}°C temperature rise, keep curtains or shades closed during the hottest daytime hours to block solar heat from entering your home.")
-                    else:
-                        tips.append("Take advantage of the cooler outdoor air in the early mornings and late evenings by opening windows for cross-ventilation instead of using electrical cooling.")
-
-                # Tip 3 (Tariff-specific)
-                if len(tips) < 3:
-                    target_consumption = int(bill_june.get("consumption_kwh", 200) * 0.9)
-                    tips.append(f"Try to reduce your usage by 10% next month (targeting under {target_consumption} kWh) to fall into a lower tariff pricing slab and save significantly on cost per unit.")
+                explanation = fallback_expl
+            if len(tips) < 3:
+                for t in fallback_tips:
+                    if len(tips) < 3 and t not in tips:
+                        tips.append(t)
+            if ai_source != "ollama":
+                ai_source = "deterministic_fallback"
 
     response_data = {
         "user": user,
-        "bills": user_bills,
+        "is_synthetic_demo": True,
+        "bills": completed_bills,
+        "completed_bills": completed_bills,
+        "december_mtd": december_mtd,
         "weather": weather_info,
         "appliances_breakdown": appliances_breakdown,
         "bill_change": bill_change_data,
+        "tariff_analysis": tariff_analysis,
         "explanation": explanation,
-        "tips": tips
+        "tips": tips,
+        "ai_source": ai_source,
+        "llm_available": llm_available,
     }
 
     if not quick:
@@ -499,125 +238,461 @@ def perform_analysis(user_id, quick=False):
     return response_data
 
 
-@app.route('/api/analyze/<user_id>', methods=['GET'])
-def analyze_energy(user_id):
+def run_energy_monitoring_agent(user_id, force_refresh=False):
     """
-    Route: GET /api/analyze/<user_id>
-    Main endpoint executing the 3-step agent energy advisory pipeline.
+    Deterministic threshold-based Energy Monitoring Agent.
+    Pipeline: DETECTION -> REASONING -> DECISION -> ALERT.
+    Invokes Ollama only when an anomaly is detected to enhance natural-language explanation.
     """
-    try:
-        quick = request.args.get('quick', 'false').lower() == 'true'
+    if not force_refresh and user_id in AGENT_CACHE:
+        cached = dict(AGENT_CACHE[user_id])
+        cached["alert_history"] = load_alert_history(user_id=user_id)
+        return cached
 
-        # If not quick, attempt to return from analysis cache
-        if not quick and user_id in ANALYSIS_CACHE:
+    user = get_user_or_none(user_id)
+    if not user:
+        raise LookupError(f"User with ID {user_id} not found.")
+
+    bills = load_data("bills.json")
+    tariff_data = load_data("tariff.json")
+    user_bills = [b for b in bills if b.get("user_id") == user_id]
+    completed_bills, _ = split_user_bills(user_bills)
+    month_prev, month_curr = get_latest_two_completed_months(completed_bills)
+
+    if not month_prev or not month_curr:
+        return {
+            "status": "ok",
+            "anomaly_detected": False,
+            "severity": "Normal",
+            "message": "Not enough completed billing data for monitoring.",
+            "alert_history": load_alert_history(user_id=user_id),
+        }
+
+    bill_prev = next((b for b in completed_bills if b.get("billing_period") == month_prev), None)
+    bill_curr = next((b for b in completed_bills if b.get("billing_period") == month_curr), None)
+
+    prev_kwh = float(bill_prev.get("consumption_kwh", 0.0))
+    curr_kwh = float(bill_curr.get("consumption_kwh", 0.0))
+    prev_amount = float(bill_prev.get("amount_inr", 0.0))
+    curr_amount = float(bill_curr.get("amount_inr", 0.0))
+
+    consumption_change_kwh = curr_kwh - prev_kwh
+    consumption_pct_change = ((consumption_change_kwh / prev_kwh) * 100.0) if prev_kwh > 0 else 0.0
+
+    bill_change_inr = curr_amount - prev_amount
+    bill_pct_change = ((bill_change_inr / prev_amount) * 100.0) if prev_amount > 0 else 0.0
+
+    city = user.get("city", "Unknown")
+    tariff_curr = calculate_tiered_tariff(city, curr_kwh, tariff_data=tariff_data)
+
+    appliance_calc = calculate_appliance_breakdown(
+        user,
+        rate_curr=tariff_curr["rate"],
+        billing_period=month_curr,
+        prev_period=month_prev,
+    )
+    appliances_breakdown = appliance_calc["appliances_breakdown"]
+    top_appliance = appliance_calc["top_appliance_name"]
+    top_appliance_kwh = appliance_calc["max_appliance_units"]
+
+    # --- DETECTION: Evaluate configured prototype thresholds ---
+    crossed_thresholds = []
+    crossed_labels = []
+
+    if consumption_pct_change >= AGENT_THRESHOLDS["consumption_pct_increase"]:
+        crossed_thresholds.append({
+            "type": "consumption_increase",
+            "label": f"Household Consumption >= {AGENT_THRESHOLDS['consumption_pct_increase']:.0f}%",
+            "description": (
+                f"Household consumption increased by {consumption_pct_change:.1f}% "
+                f"({consumption_change_kwh:+.1f} kWh) from {month_prev} to {month_curr}."
+            ),
+            "pct_change": round(consumption_pct_change, 1),
+            "threshold_pct": AGENT_THRESHOLDS["consumption_pct_increase"],
+        })
+        crossed_labels.append(f"Consumption +{consumption_pct_change:.1f}% (>=15%)")
+
+    if bill_pct_change >= AGENT_THRESHOLDS["bill_pct_increase"]:
+        crossed_thresholds.append({
+            "type": "bill_increase",
+            "label": f"Electricity Bill >= {AGENT_THRESHOLDS['bill_pct_increase']:.0f}%",
+            "description": (
+                f"Bill amount increased by {bill_pct_change:.1f}% "
+                f"(₹{bill_change_inr:+.0f}) from {month_prev} to {month_curr}."
+            ),
+            "pct_change": round(bill_pct_change, 1),
+            "threshold_pct": AGENT_THRESHOLDS["bill_pct_increase"],
+        })
+        crossed_labels.append(f"Bill +{bill_pct_change:.1f}% (>=15%)")
+
+    flagged_appliances = [
+        app for app in appliances_breakdown
+        if app.get("pct_change") is not None and app["pct_change"] >= AGENT_THRESHOLDS["appliance_pct_increase"]
+    ]
+    flagged_appliances.sort(key=lambda a: a.get("pct_change", 0), reverse=True)
+
+    if flagged_appliances:
+        lead_app = flagged_appliances[0]
+        crossed_thresholds.append({
+            "type": "appliance_increase",
+            "label": f"Appliance Usage >= {AGENT_THRESHOLDS['appliance_pct_increase']:.0f}%",
+            "description": (
+                f"{lead_app['name']} usage surged by {lead_app['pct_change']:+.1f}% "
+                f"({lead_app['prev_month_consumption_kwh']:.1f} -> {lead_app['estimated_monthly_consumption_kwh']:.1f} kWh)."
+            ),
+            "pct_change": round(lead_app["pct_change"], 1),
+            "appliance": lead_app["name"],
+            "threshold_pct": AGENT_THRESHOLDS["appliance_pct_increase"],
+        })
+        crossed_labels.append(f"{lead_app['name']} +{lead_app['pct_change']:.1f}% (>=20%)")
+
+    observed_at = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
+    severity_rules = (
+        "Normal: all metrics below thresholds (<15% household consumption/bill, <20% appliance). "
+        "Moderate: threshold crossed with household consumption & bill changes <25%. "
+        "High: household consumption or bill increase >=25%."
+    )
+
+    # --- DECISION: No anomaly ---
+    if not crossed_thresholds:
+        result = {
+            "status": "ok",
+            "anomaly_detected": False,
+            "severity": "Normal",
+            "severity_rule_summary": severity_rules,
+            "pipeline": ["DETECTION", "REASONING", "DECISION"],
+            "month_prev": month_prev,
+            "month_curr": month_curr,
+            "observation_date": observed_at,
+            "consumption_pct_change": round(consumption_pct_change, 1),
+            "bill_pct_change": round(bill_pct_change, 1),
+            "crossed_thresholds": [],
+            "crossed_threshold_labels": [],
+            "main_contributor": top_appliance,
+            "main_contributor_kwh": round(top_appliance_kwh, 1),
+            "message": f"No anomaly detected for {month_prev} -> {month_curr}. Consumption ({consumption_pct_change:+.1f}%) and bill ({bill_pct_change:+.1f}%) are within configured thresholds.",
+            "recommended_action": "Continue current usage schedule; no corrective intervention needed.",
+            "llm_used": False,
+            "alert_history": load_alert_history(user_id=user_id),
+        }
+        AGENT_CACHE[user_id] = result
+        return result
+
+    # --- REASONING & SEVERITY CLASSIFICATION ---
+    if consumption_pct_change >= 25.0 or bill_pct_change >= 25.0:
+        severity = "High"
+    else:
+        severity = "Moderate"
+
+    # Prefer the top surging appliance if one crossed 20%, otherwise highest overall consumer
+    if flagged_appliances:
+        contributor_name = flagged_appliances[0]["name"]
+        contributor_kwh = flagged_appliances[0]["estimated_monthly_consumption_kwh"]
+    else:
+        contributor_name = top_appliance
+        contributor_kwh = top_appliance_kwh
+
+    primary_alert = max(
+        crossed_thresholds,
+        key=lambda a: (0 if a["type"] == "appliance_increase" else 1, a.get("pct_change", 0)),
+    )
+
+    deterministic_action = (
+        f"Audit {contributor_name} daily operating hours ({contributor_kwh:.1f} kWh/mo estimated) "
+        f"and shift usage away from peak demand periods."
+    )
+
+    alert_result = {
+        "status": "alert",
+        "anomaly_detected": True,
+        "severity": severity,
+        "severity_rule_summary": severity_rules,
+        "pipeline": ["DETECTION", "REASONING", "DECISION", "ALERT"],
+        "month_prev": month_prev,
+        "month_curr": month_curr,
+        "observation_date": observed_at,
+        "threshold_crossed": ", ".join(crossed_labels),
+        "crossed_thresholds": crossed_thresholds,
+        "crossed_threshold_labels": crossed_labels,
+        "issue": primary_alert["description"],
+        "main_contributor": contributor_name,
+        "main_contributor_kwh": round(contributor_kwh, 1),
+        "consumption_pct_change": round(consumption_pct_change, 1),
+        "bill_pct_change": round(bill_pct_change, 1),
+        "recommended_action": deterministic_action,
+        "all_alerts": crossed_thresholds,
+        "llm_used": False,
+    }
+
+    # --- Optional LLM Enhancement (only when anomaly detected) ---
+    try:
+        agent_prompt = (
+            f"You are an energy monitoring agent. Summarize this anomaly concisely in 2 plain sentences "
+            f"(no markdown, no invented numbers):\n"
+            f"Household: {user.get('name')} ({user.get('display_city') or city}). "
+            f"Period: {month_prev} -> {month_curr}. Severity: {severity}. "
+            f"Consumption change: {consumption_pct_change:+.1f}%, Bill change: {bill_pct_change:+.1f}%. "
+            f"Main contributor: {contributor_name} ({contributor_kwh:.1f} kWh/mo). "
+            f"Thresholds crossed: {', '.join(crossed_labels)}. "
+            f"Give one clear action to reduce usage."
+        )
+        llm_response = generate_with_ollama(agent_prompt)
+        if llm_response and llm_response.strip():
+            alert_result["llm_insight"] = llm_response.strip()
+            alert_result["llm_used"] = True
+    except Exception as exc:
+        print(f"[Agent] Ollama unavailable for alert enhancement, using deterministic insight: {exc}")
+
+    # Persist deduplicated alert history event for this household and comparison period
+    history_event = {
+        "user_id": user_id,
+        "household_name": user.get("name"),
+        "month_prev": month_prev,
+        "month_curr": month_curr,
+        "severity": severity,
+        "primary_threshold": primary_alert["type"],
+        "thresholds_crossed": crossed_labels,
+        "consumption_pct_change": round(consumption_pct_change, 1),
+        "bill_pct_change": round(bill_pct_change, 1),
+        "main_contributor": contributor_name,
+        "issue": primary_alert["description"],
+        "recommended_action": deterministic_action,
+        "observed_at": observed_at,
+    }
+    alert_result["alert_history"] = record_alert_event_if_new(history_event)
+    AGENT_CACHE[user_id] = alert_result
+
+    return alert_result
+
+
+# --- Routes ---
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/api/users", methods=["GET"])
+def get_users():
+    try:
+        users = load_data("users.json")
+        return jsonify(users)
+    except Exception as exc:
+        return jsonify({"error": f"Failed to retrieve users: {str(exc)}"}), 500
+
+
+@app.route("/api/weather/<user_id>", methods=["GET"])
+def get_live_weather(user_id):
+    user = get_user_or_none(user_id)
+    if not user:
+        return jsonify({"error": f"User with ID {user_id} not found."}), 404
+
+    force_refresh = request.args.get("refresh", "false").lower() == "true"
+    city = user.get("city", "")
+    weather_payload = fetch_live_weather(city, force_refresh=force_refresh)
+    weather_payload["user_id"] = user_id
+    return jsonify(weather_payload), 200
+
+
+@app.route("/api/analyze/<user_id>", methods=["GET"])
+def analyze_energy(user_id):
+    try:
+        quick = request.args.get("quick", "false").lower() == "true"
+        refresh = request.args.get("refresh", "false").lower() == "true"
+
+        if not quick and not refresh and user_id in ANALYSIS_CACHE:
             return jsonify(ANALYSIS_CACHE[user_id])
 
         data = perform_analysis(user_id, quick=quick)
         return jsonify(data)
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 400
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": f"An error occurred during energy analysis: {str(e)}"}), 500
+    except LookupError as exc:
+        return jsonify({"error": str(exc)}), 404
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"error": f"An error occurred during energy analysis: {str(exc)}"}), 500
 
 
-@app.route('/api/chat', methods=['POST'])
+@app.route("/api/agent/<user_id>", methods=["GET"])
+def energy_monitoring_agent(user_id):
+    try:
+        force_refresh = request.args.get("refresh", "false").lower() == "true"
+        result = run_energy_monitoring_agent(user_id, force_refresh=force_refresh)
+        return jsonify(result)
+    except LookupError as exc:
+        return jsonify({"error": str(exc)}), 404
+    except Exception as exc:
+        return jsonify({"status": "error", "message": f"Agent error: {str(exc)}"}), 500
+
+
+@app.route("/api/chat", methods=["POST"])
 def chat():
     """
-    Route: POST /api/chat
-    Endpoint for the EnergyAdvisor AI Chat.
+    Reactive household-specific chatbot powered by Llama 3.1 with deterministic fallback.
+    Receives concise backend-computed metrics rather than raw JSON tables.
     """
     try:
-        data = request.get_json() or {}
-        user_id = data.get("user_id")
-        question = data.get("question")
+        data = request.get_json(silent=True) or {}
+        user_id = (data.get("user_id") or "").strip()
+        question = (data.get("question") or "").strip()
 
         if not user_id or not question:
             return jsonify({"error": "Missing user_id or question."}), 400
+        if len(question) > 600:
+            return jsonify({"error": "Question exceeds 600 characters."}), 400
 
-        # Load necessary dataset tables
-        users = load_data('users.json')
-        bills = load_data('bills.json')
-        weather = load_data('weather.json')
-        tariff = load_data('tariff.json')
-
-        # Find the specific user profile
-        user = next((u for u in users if u.get("user_id") == user_id), None)
+        user = get_user_or_none(user_id)
         if not user:
             return jsonify({"error": f"User with ID {user_id} not found."}), 404
 
-        city = user.get("city", "Unknown")
-        user_bills = [b for b in bills if b.get("user_id") == user_id]
+        # Reuse cached analysis if present; otherwise run quick deterministic analysis
+        analysis = ANALYSIS_CACHE.get(user_id) or perform_analysis(user_id, quick=True)
+        bc = analysis["bill_change"]
+        dec = analysis.get("december_mtd")
+        tariff_curr = analysis["tariff_analysis"]
+        appliances = analysis["appliances_breakdown"]
+        weather_hist = analysis["weather"]
+        live_weather = fetch_live_weather(user.get("city", ""))
+        agent = AGENT_CACHE.get(user_id) or run_energy_monitoring_agent(user_id)
 
-        # Find weather info
-        city_weather = next((w for w in weather if w.get("city", "").lower() == city.lower()), None)
-
-        # Find tariff info
-        city_tariff = next((t for t in tariff if t.get("city", "").lower() == city.lower()), None)
-
-        try:
-            # Construct context-aware prompt
-            context_prompt = (
-                f"You are EnergyAdvisor, a helpful and expert AI assistant. "
-                f"Below is the current data context for the user '{user.get('name')}' in the city of '{city}':\n\n"
-                f"User Profile: {json.dumps(user, indent=2)}\n\n"
-                f"Bill History: {json.dumps(user_bills, indent=2)}\n\n"
-                f"Weather Data: {json.dumps(city_weather, indent=2)}\n\n"
-                f"Tariff Data: {json.dumps(city_tariff, indent=2)}\n\n"
-                f"Instructions:\n"
-                f"Answer the user's question concisely (ideally in 2-3 sentences), using the context provided when relevant. "
-                f"Do not make up facts. Keep the answer warm, clear, and actionable.\n\n"
-                f"User's Question: {question}"
+        # Ensure deterministic tips are available for fallback even when quick=True
+        tips = analysis.get("tips") or []
+        if not tips:
+            _, tips = build_deterministic_advisory(
+                user=user,
+                month_prev=bc["month_prev"],
+                month_curr=bc["month_curr"],
+                bill_prev={"consumption_kwh": bc["prev_kwh"], "amount_inr": bc["prev_amount"]},
+                bill_curr={"consumption_kwh": bc["curr_kwh"], "amount_inr": bc["curr_amount"]},
+                bill_change_val=bc["amount_change_inr"],
+                bill_pct_change=bc["amount_pct_change"],
+                unit_change_val=bc["consumption_change_kwh"],
+                unit_pct_change=bc["consumption_pct_change"],
+                top_appliance_name=bc["top_consuming_appliance"],
+                max_appliance_units=bc["top_appliance_monthly_kwh"],
+                weather_calc={
+                    "weather_prev": weather_hist.get("prev"),
+                    "weather_curr": weather_hist.get("curr"),
+                    "temp_delta": weather_hist.get("temp_delta_c", 0.0),
+                    "cond_prev": (weather_hist.get("prev") or {}).get("weather_condition", "Unknown"),
+                    "cond_curr": (weather_hist.get("curr") or {}).get("weather_condition", "Unknown"),
+                },
+                tariff_prev={"rate": bc["tariff_slab_rate_prev"], "fixed_charge_inr": tariff_curr["fixed_charge_inr"]},
+                tariff_curr={"provider": tariff_curr["provider"], "rate": tariff_curr["highest_slab_rate_inr"], "fixed_charge_inr": tariff_curr["fixed_charge_inr"]},
             )
 
+        wp = weather_hist.get("prev") or {}
+        wc = weather_hist.get("curr") or {}
+        weather_curr_text = f"{wc.get('avg_temp_c', 'N/A')}°C, {wc.get('humidity_pct', 'N/A')}% ({wc.get('weather_condition', 'N/A')})"
+
+        appliance_summary = "; ".join(
+            f"{a['name']}: {a['estimated_monthly_consumption_kwh']} kWh (est. ₹{a['estimated_monthly_cost_inr']:.0f})"
+            for a in sorted(appliances, key=lambda x: x["estimated_monthly_consumption_kwh"], reverse=True)
+        )
+
+        if live_weather.get("available") and live_weather.get("current"):
+            lc = live_weather["current"]
+            live_weather_line = (
+                f"{lc.get('temperature_c')}°C (feels like {lc.get('feels_like_c')}°C), {lc.get('condition')}, "
+                f"humidity {lc.get('humidity_pct')}%, wind {lc.get('wind_speed_kmh')} km/h (updated {live_weather.get('last_updated')})"
+            )
+        else:
+            live_weather_line = f"Unavailable ({live_weather.get('error', 'offline')})"
+
+        dec_line = (
+            f"Dec 2026 MTD (as of {dec['as_of_date']}, {dec['days_elapsed']}/{dec['days_in_month']} days): "
+            f"{dec['mtd_consumption_kwh']} kWh ({dec['daily_avg_kwh']} kWh/day); projected month-end "
+            f"{dec['projected_month_end_kwh']} kWh, approx tariff est. ₹{dec['projected_month_end_bill_inr']:.2f}."
+            if dec
+            else "No partial-month data."
+        )
+
+        agent_line = (
+            f"ALERT ({agent.get('severity')}): {agent.get('issue')} Contributor: {agent.get('main_contributor')}."
+            if agent.get("status") == "alert"
+            else f"Normal: {agent.get('message')}"
+        )
+
+        context_prompt = (
+            f"You are EnergyAdvisor, a reactive home energy assistant. Answer ONLY using the verified figures below; "
+            f"never invent consumption kWh or bill INR values. Keep answers concise (2-4 sentences).\n\n"
+            f"Household: {user.get('name')} in {user.get('display_city') or user.get('city')} (Synthetic Demo Profile)\n"
+            f"Completed Comparison ({bc['month_prev']} -> {bc['month_curr']}): "
+            f"{bc['prev_kwh']} kWh (₹{bc['prev_amount']:.2f}) -> {bc['curr_kwh']} kWh (₹{bc['curr_amount']:.2f}); "
+            f"Change: {bc['consumption_pct_change']:+.1f}% kWh, {bc['amount_pct_change']:+.1f}% bill.\n"
+            f"{dec_line}\n"
+            f"Appliances ({bc['month_curr']}): {appliance_summary}\n"
+            f"Tariff ({tariff_curr['provider']}): Energy ₹{tariff_curr['energy_charges_inr']:.2f} + Fixed ₹{tariff_curr['fixed_charge_inr']:.2f} = "
+            f"Est. ₹{tariff_curr['estimated_total_inr']:.2f} (top slab ₹{tariff_curr['highest_slab_rate_inr']:.2f}/kWh).\n"
+            f"Historical Monthly Weather: {bc['month_prev']} {wp.get('avg_temp_c', 'N/A')}°C -> {bc['month_curr']} {weather_curr_text}.\n"
+            f"Live Weather Now: {live_weather_line}\n"
+            f"Monitoring Agent: {agent_line}\n\n"
+            f"User Question: {question}"
+        )
+
+        context_bundle = {
+            "user": user,
+            "bill_change": bc,
+            "appliances_breakdown": appliances,
+            "december_mtd": dec,
+            "live_weather": live_weather,
+            "agent": agent,
+            "tariff_curr": {**tariff_curr, "rate": tariff_curr["highest_slab_rate_inr"]},
+            "weather_curr_text": weather_curr_text,
+            "tips": tips,
+        }
+
+        try:
             answer = generate_with_ollama(context_prompt)
-            if not answer or not answer.strip():
-                print("Ollama returned an empty response. Retrying once...")
-                answer = generate_with_ollama(context_prompt)
-                if not answer or not answer.strip():
-                    print("Ollama returned an empty response on retry. Using fallback answer.")
-                    answer = "I'm here to help, but I'm currently unable to generate a response. Please ask me another question about your energy consumption."
-            
-            return jsonify({"answer": answer})
-        except requests.exceptions.ConnectionError as e:
-            print(f"ConnectionError in chat route: {e}")
-            return jsonify({"answer": "Local LLM unavailable. Please start Ollama."})
-        except requests.exceptions.Timeout as e:
-            print(f"Timeout error in chat route: {e}")
-            return jsonify({"answer": "Local LLM unavailable. Please start Ollama."})
-        except Exception as e:
-            print(f"Generic exception in chat route: {e}")
-            return jsonify({"answer": "I'm sorry, I encountered an issue while communicating with the local LLM. Please try again in a moment."}), 500
-    except Exception as e:
-        return jsonify({"error": f"An error occurred during chat: {str(e)}"}), 500
+            if answer and answer.strip():
+                return jsonify({
+                    "answer": answer.strip(),
+                    "ai_source": "ollama",
+                    "llm_available": True,
+                })
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.RequestException) as exc:
+            print(f"[Chat] Ollama unavailable, using deterministic fallback: {exc}")
+        except Exception as exc:
+            print(f"[Chat] Unexpected error calling Ollama, using deterministic fallback: {exc}")
+
+        fallback_answer = build_chat_fallback_answer(question, context_bundle)
+        return jsonify({
+            "answer": fallback_answer,
+            "ai_source": "deterministic_fallback",
+            "llm_available": False,
+        })
+
+    except Exception as exc:
+        return jsonify({"error": f"An error occurred during chat: {str(exc)}"}), 500
 
 
+@app.route("/api/report/<user_id>/pdf", methods=["GET"])
+def download_household_pdf(user_id):
+    """Generate and return a downloadable single-household PDF energy report."""
+    user = get_user_or_none(user_id)
+    if not user:
+        return jsonify({"error": f"User with ID {user_id} not found."}), 404
 
-    import threading
-    import time
-    
-    def worker():
-        # Short sleep to allow Flask server to initialize fully
-        time.sleep(1.0)
-        print("[EnergyAdvisor Cache Pre-Warming] Starting background cache pre-warm...")
-        demo_users = ["usr_001", "usr_002", "usr_003"]
-        for user_id in demo_users:
-            try:
-                print(f"[EnergyAdvisor Cache Pre-Warming] Warming cache for {user_id}...")
-                perform_analysis(user_id, quick=False)
-                print(f"[EnergyAdvisor Cache Pre-Warming] Successfully cached {user_id}.")
-            except Exception as e:
-                print(f"[EnergyAdvisor Cache Pre-Warming] Error warming {user_id}: {e}")
-        print("[EnergyAdvisor Cache Pre-Warming] Cache pre-warming complete.")
-        
-    threading.Thread(target=worker, daemon=True).start()
+    try:
+        analysis_data = ANALYSIS_CACHE.get(user_id) or perform_analysis(user_id, quick=False)
+        agent_data = AGENT_CACHE.get(user_id) or run_energy_monitoring_agent(user_id)
+        live_weather_data = fetch_live_weather(user.get("city", ""))
+
+        pdf_bytes = generate_household_pdf_report(analysis_data, agent_data, live_weather_data)
+        safe_name = "".join(c for c in user.get("name", "Household") if c.isalnum()) or "Household"
+        filename = f"EnergyAdvisor_{safe_name}_Report.pdf"
+
+        return Response(
+            pdf_bytes,
+            mimetype="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Cache-Control": "no-store",
+            },
+        )
+    except Exception as exc:
+        return jsonify({"error": f"Failed to generate PDF report: {str(exc)}"}), 500
 
 
-if __name__ == '__main__':
-    import os
-    # Avoid duplicate execution when Flask auto-reloader runs
-    app.run(host='127.0.0.1', port=5000, debug=True)
-        
-    # Start the Flask dev server on port 5000
-    app.run(host='127.0.0.1', port=5000, debug=True)
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=True)

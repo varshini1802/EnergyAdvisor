@@ -3,39 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EnergyAdvisor - AI Energy Analytics & Insights</title>
-    <!-- Google Fonts: Outfit (For Headings) and Inter (For Body/UI) -->
+    <title>EnergyAdvisor - AI Home Energy Advisory System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Chart.js CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
     <style>
-        /* Modern CSS Design Tokens & Variable System */
         :root {
             --bg-base: #09090b;
-            --bg-surface: #18181b;
+            --bg-surface: #111114;
             --bg-card: #18181b;
+            --bg-elevated: #222227;
             --border-card: #27272a;
+            --border-strong: #3f3f46;
             --text-primary: #f4f4f5;
             --text-secondary: #a1a1aa;
             --text-muted: #71717a;
-            
+
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
             --success: #10b981;
             --danger: #ef4444;
             --warning: #f59e0b;
-            
-            --font-display: 'Inter', sans-serif;
+            --info: #38bdf8;
+
+            --font-display: 'Outfit', 'Inter', sans-serif;
             --font-body: 'Inter', sans-serif;
-            
-            --border-radius: 6px;
-            --transition-smooth: all 0.15s ease-in-out;
+            --radius: 8px;
+            --transition: all 0.15s ease-in-out;
         }
 
-        /* Basic Reset & Base Styling */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -48,11 +45,11 @@
             font-family: var(--font-body);
             min-height: 100vh;
             line-height: 1.5;
-            padding-bottom: 2rem;
+            padding-bottom: 2.5rem;
             overflow-x: hidden;
         }
 
-        /* Welcome/Profile Selection View */
+        /* Welcome View */
         .welcome-view {
             display: flex;
             justify-content: center;
@@ -64,192 +61,140 @@
 
         .welcome-container {
             text-align: center;
-            max-width: 800px;
+            max-width: 860px;
             width: 100%;
-            animation: fadeIn 0.4s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         .welcome-title {
             font-family: var(--font-display);
-            font-size: 3rem;
+            font-size: 2.75rem;
             font-weight: 700;
             color: var(--text-primary);
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.4rem;
             letter-spacing: -0.02em;
         }
 
         .welcome-subtitle {
-            font-family: var(--font-body);
-            font-size: 1.1rem;
+            font-size: 1rem;
             color: var(--text-secondary);
-            margin-bottom: 3rem;
-            font-weight: 400;
+            margin-bottom: 0.75rem;
+        }
+
+        .demo-disclaimer-pill {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: var(--info);
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            margin-bottom: 2.25rem;
         }
 
         .profile-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1.5rem;
-            max-width: 700px;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.25rem;
+            max-width: 760px;
             margin: 0 auto;
         }
 
         .profile-card {
             background: var(--bg-card);
             border: 1px solid var(--border-card);
-            border-radius: var(--border-radius);
-            padding: 2rem 1.5rem 1.5rem 1.5rem;
-            transition: var(--transition-smooth);
+            border-radius: var(--radius);
+            padding: 1.75rem 1.25rem 1.4rem;
+            transition: var(--transition);
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
 
         .profile-card:hover {
-            border-color: #3f3f46;
-            background: #27272a;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+            background: var(--bg-elevated);
         }
 
         .avatar {
-            width: 70px;
-            height: 70px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: var(--font-display);
-            font-size: 2rem;
-            font-weight: 600;
-            color: white;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 1rem;
         }
 
-        .avatar-priya {
-            background-color: #6366f1;
-        }
-
-        .avatar-rahul {
-            background-color: #3b82f6;
-        }
-
-        .avatar-anita {
-            background-color: #10b981;
-        }
+        .avatar-priya { background-color: #6366f1; }
+        .avatar-rahul { background-color: #3b82f6; }
+        .avatar-anita { background-color: #10b981; }
 
         .profile-name {
             font-family: var(--font-display);
             font-size: 1.2rem;
             font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
         }
 
         .profile-city {
-            font-family: var(--font-body);
             font-size: 0.85rem;
             color: var(--text-secondary);
-            margin-bottom: 1.5rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .profile-tag {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
         }
 
         .btn-continue {
             width: 100%;
-            padding: 0.5rem 1rem;
-            border: 1px solid var(--border-card);
-            border-radius: var(--border-radius);
+            padding: 0.55rem 1rem;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
             background: #27272a;
             color: var(--text-primary);
-            font-family: var(--font-display);
             font-weight: 500;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             cursor: pointer;
-            transition: var(--transition-smooth);
+            transition: var(--transition);
         }
 
         .profile-card:hover .btn-continue {
             background: var(--primary);
             border-color: var(--primary);
-            color: white;
+            color: #fff;
         }
 
-        .btn-switch-user {
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-            background-color: #27272a;
-            border: 1px solid var(--border-card);
-            color: var(--text-secondary);
-            padding: 0.4rem 0.8rem;
-            border-radius: var(--border-radius);
-            font-family: var(--font-body);
-            font-weight: 500;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-        }
-
-        .btn-switch-user:hover {
-            border-color: #3f3f46;
-            color: var(--text-primary);
-            background-color: #3f3f46;
-        }
-
-        /* Container Layout */
+        /* Main Container & Header */
         .container {
-            max-width: 1200px;
+            max-width: 1260px;
             margin: 0 auto;
             padding: 1rem 1.25rem;
         }
 
-        /* Card Loader */
-        .card-loader {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 120px;
-            color: var(--text-secondary);
-            gap: 0.75rem;
-            width: 100%;
-        }
-
-        .spinner-small {
-            width: 20px;
-            height: 20px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 0.8s infinite linear;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Header Layout & Styling */
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.5rem 0 1rem 0;
+            padding: 0.5rem 0 1rem;
             border-bottom: 1px solid var(--border-card);
             margin-bottom: 1.25rem;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 0.9rem;
         }
 
         .logo-area {
             display: flex;
             align-items: center;
             gap: 0.75rem;
+            flex-wrap: wrap;
         }
 
         .logo-icon {
@@ -257,14 +202,14 @@
             align-items: center;
             justify-content: center;
             background: var(--primary);
-            width: 32px;
-            height: 32px;
-            border-radius: var(--border-radius);
+            width: 34px;
+            height: 34px;
+            border-radius: 7px;
         }
 
         .logo-icon svg {
-            width: 16px;
-            height: 16px;
+            width: 17px;
+            height: 17px;
             fill: #ffffff;
         }
 
@@ -272,72 +217,168 @@
             font-family: var(--font-display);
             font-size: 1.3rem;
             font-weight: 700;
-            color: var(--text-primary);
             letter-spacing: -0.02em;
         }
 
+        .household-pill {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .household-pill strong {
+            color: var(--text-primary);
+        }
+
         .badge-ai {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid rgba(16, 185, 129, 0.15);
+            background: rgba(16, 185, 129, 0.09);
+            border: 1px solid rgba(16, 185, 129, 0.22);
             color: var(--success);
-            padding: 0.2rem 0.5rem;
+            padding: 0.22rem 0.55rem;
             border-radius: 4px;
-            font-size: 0.65rem;
+            font-size: 0.68rem;
             font-weight: 600;
-            letter-spacing: 0.03em;
             text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
-        .pulse-dot {
-            width: 5px;
-            height: 5px;
-            background-color: var(--success);
-            border-radius: 50%;
-            position: relative;
+        .badge-ai.fallback {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.25);
+            color: var(--warning);
         }
 
-        .pulse-dot::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: var(--success);
-            border-radius: 50%;
-            animation: ping 1.5s infinite ease-in-out;
-        }
-
-        @keyframes ping {
-            0% { transform: scale(1); opacity: 0.7; }
-            100% { transform: scale(2.5); opacity: 0; }
-        }
-
-        /* Selector Styling */
         .controls-area {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.55rem;
+            flex-wrap: wrap;
         }
 
-        /* Card Elements */
+        .btn-ui {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 0.42rem 0.8rem;
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-ui:hover {
+            background-color: #2e2e35;
+            border-color: #52525b;
+        }
+
+        .btn-ui.primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-ui.primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-ui:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .user-quick-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 0.4rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-family: var(--font-body);
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Cards & Badges */
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border-card);
-            border-radius: var(--border-radius);
-            padding: 1.25rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border-radius: var(--radius);
+            padding: 1.15rem 1.25rem;
         }
 
-        /* Summary Row Layout */
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 0.45rem;
+        }
+
+        .card-value {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.15;
+        }
+
+        .card-subtext {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.16rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .pill-blue { background: rgba(37, 99, 235, 0.14); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.25); }
+        .pill-green { background: rgba(16, 185, 129, 0.12); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.24); }
+        .pill-amber { background: rgba(245, 158, 11, 0.12); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.26); }
+        .pill-red { background: rgba(239, 68, 68, 0.12); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.26); }
+        .pill-muted { background: #27272a; color: var(--text-secondary); border: 1px solid var(--border-strong); }
+
+        /* Summary Grid (4 cards: Current Completed, Previous Completed, MoM Change, Dec MTD Partial) */
         .summary-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 1rem;
             margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 1050px) {
+            .summary-row { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .summary-row { grid-template-columns: 1fr; }
         }
 
         .summary-card {
@@ -346,7 +387,7 @@
             justify-content: space-between;
             position: relative;
             overflow: hidden;
-            padding-left: 1.5rem;
+            padding-left: 1.35rem;
         }
 
         .summary-card::before {
@@ -359,64 +400,73 @@
             background-color: var(--primary);
         }
 
-        .summary-card.previous::before {
-            background-color: var(--text-muted);
+        .summary-card.previous::before { background-color: var(--text-muted); }
+        .summary-card.change.increase::before { background-color: var(--danger); }
+        .summary-card.change.decrease::before { background-color: var(--success); }
+        .summary-card.partial::before { background-color: var(--warning); }
+
+        /* Weather Context Grid */
+        .weather-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
         }
 
-        .summary-card.change.increase::before {
-            background-color: var(--danger);
+        @media (max-width: 960px) {
+            .weather-grid { grid-template-columns: 1fr; }
         }
 
-        .summary-card.change.decrease::before {
-            background-color: var(--success);
+        .weather-metrics-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-top: 0.75rem;
         }
 
-        .card-label {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-secondary);
-            font-weight: 600;
-            margin-bottom: 0.5rem;
+        @media (max-width: 640px) {
+            .weather-metrics-row { grid-template-columns: repeat(2, 1fr); }
         }
 
-        .card-value {
-            font-family: var(--font-display);
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            line-height: 1.1;
+        .mini-stat {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            padding: 0.65rem 0.75rem;
         }
 
-        .card-subtext {
-            font-size: 0.75rem;
+        .mini-stat-label {
+            font-size: 0.67rem;
             color: var(--text-muted);
-            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
-        .trend-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.75rem;
+        .mini-stat-val {
+            font-size: 1rem;
             font-weight: 600;
-            margin-left: 0.5rem;
-            vertical-align: middle;
+            color: var(--text-primary);
+            margin-top: 0.15rem;
         }
 
-        .trend-badge.up {
-            background: rgba(239, 68, 68, 0.1);
-            color: var(--danger);
+        .forecast-strip {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
         }
 
-        .trend-badge.down {
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--success);
+        .forecast-chip {
+            flex: 1;
+            min-width: 120px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            padding: 0.45rem 0.65rem;
+            font-size: 0.75rem;
         }
 
-        /* Dashboard Mid-Grid Section */
+        /* Analytics Mid Grid */
         .mid-grid {
             display: grid;
             grid-template-columns: 3fr 2fr;
@@ -425,80 +475,77 @@
         }
 
         @media (max-width: 992px) {
-            .mid-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .chart-card {
-            display: flex;
-            flex-direction: column;
-            min-height: 340px;
+            .mid-grid { grid-template-columns: 1fr; }
         }
 
         .chart-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1rem;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.9rem;
         }
 
-        .card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-primary);
+        .tab-group {
+            display: inline-flex;
+            background: var(--bg-base);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.28rem 0.65rem;
+            font-size: 0.74rem;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
         }
 
         .chart-container {
-            flex-grow: 1;
             position: relative;
-            height: 240px;
+            height: 280px;
         }
 
-        /* Appliance breakdown details */
+        .appliance-chart-wrap {
+            position: relative;
+            height: 190px;
+            margin-bottom: 0.85rem;
+        }
+
         .appliance-list {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
-            margin-top: 0.75rem;
+            gap: 0.6rem;
         }
 
         .appliance-item {
-            background: #27272a;
+            background: var(--bg-elevated);
             border: 1px solid var(--border-card);
-            border-radius: var(--border-radius);
-            padding: 0.75rem;
-            transition: var(--transition-smooth);
-        }
-
-        .appliance-item:hover {
-            background: #3f3f46;
+            border-radius: 6px;
+            padding: 0.65rem 0.75rem;
         }
 
         .appliance-meta {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            font-size: 0.8rem;
-            margin-bottom: 0.4rem;
+            align-items: flex-start;
+            font-size: 0.82rem;
+            margin-bottom: 0.35rem;
         }
 
-        .appliance-name {
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .appliance-units {
-            font-family: var(--font-display);
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .appliance-sub {
-            font-size: 0.7rem;
-            color: var(--text-secondary);
-        }
+        .appliance-name { font-weight: 600; color: var(--text-primary); }
+        .appliance-sub { font-size: 0.72rem; color: var(--text-secondary); }
 
         .progress-bar-container {
             width: 100%;
@@ -506,18 +553,53 @@
             background: #3f3f46;
             border-radius: 4px;
             overflow: hidden;
-            position: relative;
         }
 
         .progress-bar {
             height: 100%;
             background: var(--primary);
             border-radius: 4px;
-            width: 0%;
-            transition: width 0.5s ease-in-out;
+            transition: width 0.35s ease;
         }
 
-        /* Bottom Row - Insights */
+        /* Tariff & Insights Grids */
+        .tariff-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 900px) {
+            .tariff-grid { grid-template-columns: 1fr; }
+        }
+
+        .tariff-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            margin-top: 0.75rem;
+        }
+
+        .tariff-table th,
+        .tariff-table td {
+            text-align: left;
+            padding: 0.42rem 0.5rem;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .tariff-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.68rem;
+        }
+
+        .tariff-table td.num,
+        .tariff-table th.num {
+            text-align: right;
+        }
+
         .bottom-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -526,55 +608,38 @@
         }
 
         @media (max-width: 768px) {
-            .bottom-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .insight-card {
-            display: flex;
-            flex-direction: column;
-            min-height: 240px;
+            .bottom-grid { grid-template-columns: 1fr; }
         }
 
         .explanation-text {
             color: var(--text-secondary);
-            font-size: 0.85rem;
+            font-size: 0.86rem;
             line-height: 1.6;
             margin-top: 0.75rem;
-            white-space: pre-wrap;
         }
 
-        .explanation-text p {
-            margin-bottom: 0.75rem;
-        }
+        .explanation-text p { margin-bottom: 0.65rem; }
 
-        /* Tips Checklist styling */
         .tips-list {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
+            gap: 0.65rem;
             margin-top: 0.75rem;
         }
 
         .tip-item {
             display: flex;
             align-items: flex-start;
-            gap: 0.75rem;
-            background: #27272a;
+            gap: 0.7rem;
+            background: var(--bg-elevated);
             border: 1px solid var(--border-card);
-            padding: 0.75rem;
-            border-radius: var(--border-radius);
-            transition: var(--transition-smooth);
+            padding: 0.7rem;
+            border-radius: 6px;
             cursor: pointer;
         }
 
-        .tip-item:hover {
-            background: #3f3f46;
-        }
-
         .tip-checkbox {
-            margin-top: 0.2rem;
+            margin-top: 0.18rem;
             width: 16px;
             height: 16px;
             border: 1.5px solid var(--text-muted);
@@ -582,18 +647,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            transition: var(--transition-smooth);
             flex-shrink: 0;
-        }
-
-        .tip-checkbox::after {
-            content: '✓';
-            color: white;
-            font-size: 10px;
-            font-weight: bold;
-            opacity: 0;
-            transition: var(--transition-smooth);
         }
 
         .tip-checkbox.checked {
@@ -602,14 +656,15 @@
         }
 
         .tip-checkbox.checked::after {
-            opacity: 1;
+            content: '✓';
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
         }
 
         .tip-content {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-secondary);
-            font-weight: 400;
-            transition: var(--transition-smooth);
         }
 
         .tip-checkbox.checked + .tip-content {
@@ -617,120 +672,211 @@
             color: var(--text-muted);
         }
 
-        /* EnergyAdvisor AI Chat Styling */
-        .chat-section {
-            grid-column: 1 / -1;
-        }
+        /* Agent Section */
+        .agent-section { margin-bottom: 1.25rem; }
 
-        .chat-card-container {
+        .agent-card {
             position: relative;
+            padding-left: 1.35rem;
+            overflow: hidden;
         }
 
+        .agent-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background-color: var(--success);
+        }
+
+        .agent-card.agent-moderate::before { background-color: var(--warning); }
+        .agent-card.agent-high::before { background-color: var(--danger); }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .agent-pipeline {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .agent-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        @media (max-width: 820px) {
+            .agent-details { grid-template-columns: 1fr; }
+        }
+
+        .agent-detail-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            padding: 0.6rem 0.75rem;
+        }
+
+        .agent-detail-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .agent-detail-value {
+            font-size: 0.84rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .agent-llm-insight {
+            margin-top: 0.75rem;
+            padding: 0.65rem 0.8rem;
+            background: rgba(245, 158, 11, 0.06);
+            border: 1px solid rgba(245, 158, 11, 0.18);
+            border-radius: 6px;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .alert-history-box {
+            margin-top: 0.85rem;
+            border-top: 1px solid var(--border-card);
+            padding-top: 0.75rem;
+        }
+
+        .alert-history-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.77rem;
+            color: var(--text-secondary);
+            padding: 0.45rem 0.6rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            margin-top: 0.4rem;
+        }
+
+        /* Chat Section */
         #chatHistory {
-            max-height: 250px;
+            max-height: 260px;
             overflow-y: auto;
-            margin-bottom: 1rem;
+            margin-bottom: 0.85rem;
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
-            padding-right: 0.5rem;
-        }
-
-        /* Custom Scrollbar for Chat History */
-        #chatHistory::-webkit-scrollbar {
-            width: 4px;
-        }
-        #chatHistory::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.02);
-        }
-        #chatHistory::-webkit-scrollbar-thumb {
-            background: #3f3f46;
-            border-radius: 2px;
-        }
-        #chatHistory::-webkit-scrollbar-thumb:hover {
-            background: #52525b;
+            gap: 0.65rem;
+            padding-right: 0.35rem;
         }
 
         .chat-message {
             padding: 0.6rem 0.85rem;
-            border-radius: var(--border-radius);
+            border-radius: 7px;
             font-size: 0.85rem;
             line-height: 1.5;
-            max-width: 80%;
+            max-width: 82%;
             word-wrap: break-word;
         }
 
         .chat-message.user {
-            background: #27272a;
-            border: 1px solid var(--border-card);
-            color: var(--text-primary);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
             align-self: flex-end;
         }
 
         .chat-message.advisor {
-            background: #1e293b;
-            border: 1px solid #334155;
-            color: var(--text-primary);
+            background: #172033;
+            border: 1px solid #2a3a57;
             align-self: flex-start;
         }
 
-        .typing-indicator-dot {
-            width: 5px;
-            height: 5px;
-            background-color: var(--primary);
-            border-radius: 50%;
-            animation: typingBounce 1.4s infinite ease-in-out both;
+        .chat-meta {
+            display: block;
+            margin-top: 0.25rem;
+            font-size: 0.68rem;
+            color: var(--text-muted);
         }
-        .typing-indicator-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-indicator-dot:nth-child(2) { animation-delay: -0.16s; }
 
-        @keyframes typingBounce {
-            0%, 80%, 100% { transform: scale(0); }
-            40% { transform: scale(1); }
+        .prompt-chips {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.75rem;
+        }
+
+        .prompt-chip {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-card);
+            color: var(--text-secondary);
+            padding: 0.28rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .prompt-chip:hover {
+            border-color: var(--primary);
+            color: var(--text-primary);
         }
 
         #chatInput {
             flex-grow: 1;
-            background-color: #27272a;
+            background-color: var(--bg-elevated);
             border: 1px solid var(--border-card);
             color: var(--text-primary);
-            padding: 0.5rem 0.75rem;
-            border-radius: var(--border-radius);
+            padding: 0.55rem 0.75rem;
+            border-radius: 6px;
             font-family: var(--font-body);
             font-size: 0.85rem;
             outline: none;
-            transition: var(--transition-smooth);
         }
 
-        #chatInput:focus {
-            border-color: #3f3f46;
-        }
+        #chatInput:focus { border-color: var(--primary); }
 
-        #askBtn {
-            background: var(--primary);
-            border: 1px solid var(--primary);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: var(--border-radius);
-            font-family: var(--font-display);
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition-smooth);
+        .card-loader {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            white-space: nowrap;
-            font-size: 0.85rem;
+            justify-content: center;
+            min-height: 90px;
+            color: var(--text-secondary);
+            gap: 0.6rem;
+            font-size: 0.84rem;
         }
 
-        #askBtn:hover {
-            background: var(--primary-hover);
-            border-color: var(--primary-hover);
+        .spinner-small {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s infinite linear;
         }
 
-        #askBtn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .error-banner {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.28);
+            color: #fca5a5;
+            padding: 0.65rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            margin-bottom: 1rem;
         }
     </style>
 </head>
@@ -740,31 +886,32 @@
     <div id="welcomeView" class="welcome-view">
         <div class="welcome-container">
             <h1 class="welcome-title">EnergyAdvisor</h1>
-            <p class="welcome-subtitle">AI-Powered Home Energy Advisory System</p>
-            
+            <p class="welcome-subtitle">AI-Powered Home Energy Advisory System Using Local Large Language Models</p>
+            <div class="demo-disclaimer-pill">Research Prototype · Synthetic Household Demonstration Profiles (Jan–Dec 2026)</div>
+
             <div class="profile-grid">
-                <!-- Priya Profile Card -->
                 <div class="profile-card" data-user-id="usr_001">
                     <div class="avatar avatar-priya">P</div>
                     <h3 class="profile-name">Priya</h3>
-                    <p class="profile-city">Bangalore</p>
-                    <button class="btn-continue">Continue</button>
+                    <p class="profile-city">Bengaluru, Karnataka</p>
+                    <p class="profile-tag">Synthetic Demo · BESCOM Profile</p>
+                    <button class="btn-continue" type="button">Open Dashboard</button>
                 </div>
-                
-                <!-- Rahul Profile Card -->
+
                 <div class="profile-card" data-user-id="usr_002">
                     <div class="avatar avatar-rahul">R</div>
                     <h3 class="profile-name">Rahul</h3>
-                    <p class="profile-city">Chennai</p>
-                    <button class="btn-continue">Continue</button>
+                    <p class="profile-city">Chennai, Tamil Nadu</p>
+                    <p class="profile-tag">Synthetic Demo · TANGEDCO Profile</p>
+                    <button class="btn-continue" type="button">Open Dashboard</button>
                 </div>
-                
-                <!-- Anita Profile Card -->
+
                 <div class="profile-card" data-user-id="usr_003">
                     <div class="avatar avatar-anita">A</div>
                     <h3 class="profile-name">Anita</h3>
-                    <p class="profile-city">Delhi</p>
-                    <button class="btn-continue">Continue</button>
+                    <p class="profile-city">Delhi, India</p>
+                    <p class="profile-tag">Synthetic Demo · BRPL Profile</p>
+                    <button class="btn-continue" type="button">Open Dashboard</button>
                 </div>
             </div>
         </div>
@@ -773,338 +920,621 @@
     <!-- Dashboard View -->
     <div id="dashboardView" class="dashboard-view" style="display: none;">
         <div class="container">
-            <!-- Header -->
             <header>
                 <div class="logo-area">
                     <div class="logo-icon">
-                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M13 10h7L10.5 21v-7h-7L13.5 3v7z"/>
-                        </svg>
+                        <svg viewBox="0 0 24 24"><path d="M13 10h7L10.5 21v-7h-7L13.5 3v7z"/></svg>
                     </div>
-                    <div>
-                        <h1 class="logo-title">EnergyAdvisor</h1>
-                    </div>
-                    <div class="badge-ai">
-                        <span class="pulse-dot"></span>
-                        <span>AI Active</span>
-                    </div>
+                    <h1 class="logo-title">EnergyAdvisor</h1>
+                    <span id="activeHouseholdPill" class="household-pill">Loading...</span>
+                    <span id="aiStatusBadge" class="badge-ai">Local AI Ready</span>
                 </div>
-                
-                <!-- Switch User Area -->
+
                 <div class="controls-area">
-                    <button id="switchUserBtn" class="btn-switch-user">
-                        <svg style="width: 14px; height: 14px; fill: currentColor; margin-right: 0.15rem;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M19 8l-4 4h3c0 3.31-2.69 6-6 6-1.01 0-1.97-.25-2.8-.7l-1.46 1.46C8.97 19.54 10.43 20 12 20c4.42 0 8-3.58 8-8h3l-4-4zM6 12c0-3.31 2.69-6 6-6 1.01 0 1.97.25 2.8.7l1.46-1.46C15.03 4.46 13.57 4 12 4c-4.42 0-8 3.58-8 8H1l4 4 4-4H6z"/>
-                        </svg>
-                        <span>Switch User</span>
-                    </button>
+                    <select id="householdSwitcher" class="user-quick-select" aria-label="Switch Household">
+                        <option value="usr_001">Priya · Bengaluru</option>
+                        <option value="usr_002">Rahul · Chennai</option>
+                        <option value="usr_003">Anita · Delhi</option>
+                    </select>
+                    <button id="downloadPdfBtn" class="btn-ui primary" type="button">Download PDF Report</button>
+                    <button id="switchUserBtn" class="btn-ui" type="button">All Profiles</button>
                 </div>
             </header>
 
-            <!-- Metrics Cards -->
+            <div id="globalErrorBanner" class="error-banner" style="display: none;"></div>
+
+            <!-- Monthly Overview Cards -->
             <section class="summary-row">
-                <!-- Current Month (June 2026) Card -->
                 <div class="card summary-card current">
                     <div>
-                        <h3 class="card-label">Current Bill (June 2026)</h3>
-                        <div class="card-value" id="currentBillVal">₹0.00</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                            <h3 class="card-label" id="currentBillLabel">Latest Completed</h3>
+                            <span class="pill-badge pill-green">Completed</span>
+                        </div>
+                        <div class="card-value" id="currentBillVal">₹0</div>
                     </div>
-                    <div class="card-subtext" id="currentConsumptionVal">0.0 kWh consumed</div>
+                    <div class="card-subtext" id="currentConsumptionVal">0 kWh consumed</div>
                 </div>
 
-                <!-- Previous Month (May 2026) Card -->
                 <div class="card summary-card previous">
                     <div>
-                        <h3 class="card-label">Previous Bill (May 2026)</h3>
-                        <div class="card-value" id="previousBillVal">₹0.00</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                            <h3 class="card-label" id="previousBillLabel">Previous Completed</h3>
+                            <span class="pill-badge pill-muted">Completed</span>
+                        </div>
+                        <div class="card-value" id="previousBillVal">₹0</div>
                     </div>
-                    <div class="card-subtext" id="previousConsumptionVal">0.0 kWh consumed</div>
+                    <div class="card-subtext" id="previousConsumptionVal">0 kWh consumed</div>
                 </div>
 
-                <!-- Change Percentage Card -->
                 <div class="card summary-card change" id="changeCard">
                     <div>
-                        <h3 class="card-label">Bill Fluctuations</h3>
-                        <div class="card-value" id="changeVal">
-                            0.0%
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                            <h3 class="card-label" id="changeLabel">Period Change</h3>
+                            <span class="pill-badge pill-blue" id="comparisonPeriodBadge">MoM</span>
                         </div>
+                        <div class="card-value" id="changeVal">0.0%</div>
                     </div>
-                    <div class="card-subtext" id="changeSubtext">Compared to last month</div>
+                    <div class="card-subtext" id="changeSubtext">Consumption & bill comparison</div>
+                </div>
+
+                <div class="card summary-card partial">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                            <h3 class="card-label" id="decMtdLabel">December 2026 MTD</h3>
+                            <span class="pill-badge pill-amber">Partial · Est.</span>
+                        </div>
+                        <div class="card-value" id="decMtdVal">0 kWh</div>
+                    </div>
+                    <div class="card-subtext" id="decMtdSubtext">Month-to-date estimate</div>
                 </div>
             </section>
 
-            <!-- Main Trend Chart and Appliance Section -->
+            <!-- Weather Context Row: Live Open-Meteo vs Historical Monthly -->
+            <section class="weather-grid">
+                <div class="card">
+                    <div class="chart-header" style="margin-bottom: 0.4rem;">
+                        <div>
+                            <h3 class="card-title">Live City Weather (Open-Meteo)</h3>
+                            <p class="card-subtext" style="margin-top:0.15rem;" id="liveWeatherMeta">Retrieving present conditions...</p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <span id="liveWeatherBadge" class="pill-badge pill-muted">Loading</span>
+                            <button id="refreshWeatherBtn" class="btn-ui" type="button" style="padding:0.28rem 0.6rem; font-size:0.74rem;">Refresh</button>
+                        </div>
+                    </div>
+                    <div id="liveWeatherContent">
+                        <div class="card-loader"><div class="spinner-small"></div><span>Fetching live weather...</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                        <h3 class="card-title">Historical Monthly Climate</h3>
+                        <span class="pill-badge pill-muted">Past Bills Context</span>
+                    </div>
+                    <p class="card-subtext" style="margin-top:0.1rem;">Used to explain completed monthly bills (separate from today's weather).</p>
+                    <div id="historicalWeatherContent" class="weather-metrics-row" style="grid-template-columns: 1fr 1fr; margin-top:0.85rem;">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Consumption Analytics & Appliance Breakdown -->
             <section class="mid-grid">
-                <!-- Left: Historical Consumption Trend Chart -->
-                <div class="card chart-card">
+                <div class="card">
                     <div class="chart-header">
-                        <h3 class="card-title">Consumption History (kwh)</h3>
+                        <div>
+                            <h3 class="card-title" id="mainChartTitle">Consumption Analytics (Jan–Dec 2026)</h3>
+                            <p class="card-subtext" style="margin-top:0.15rem;">Jan–Nov completed synthetic records; Dec plotted separately as partial MTD.</p>
+                        </div>
+                        <div class="tab-group" id="trendChartTabs">
+                            <button class="tab-btn active" data-mode="kwh" type="button">kWh Trend</button>
+                            <button class="tab-btn" data-mode="bill" type="button">Bill (₹)</button>
+                            <button class="tab-btn" data-mode="compare" type="button">Prev vs Curr</button>
+                        </div>
                     </div>
                     <div class="chart-container">
                         <canvas id="consumptionChart"></canvas>
                     </div>
                 </div>
 
-                <!-- Right: Appliance Load Breakdown -->
                 <div class="card">
-                    <h3 class="card-title">Estimated Appliance Usage</h3>
-                    <p class="card-subtext" style="margin-bottom: 0.75rem;">Based on estimated hours per month</p>
-                    <div id="applianceList" class="appliance-list">
-                        <!-- Dynamic Loading -->
+                    <div class="chart-header" style="margin-bottom:0.4rem;">
+                        <div>
+                            <h3 class="card-title">Appliance Breakdown</h3>
+                            <p class="card-subtext" style="margin-top:0.15rem;" id="applianceSubtitle">Estimated kWh & cost</p>
+                        </div>
+                        <div class="tab-group" id="applianceChartTabs">
+                            <button class="tab-btn active" data-app-mode="kwh" type="button">kWh</button>
+                            <button class="tab-btn" data-app-mode="cost" type="button">Cost (₹)</button>
+                        </div>
                     </div>
+                    <div class="appliance-chart-wrap">
+                        <canvas id="applianceChart"></canvas>
+                    </div>
+                    <div id="applianceList" class="appliance-list"></div>
                 </div>
             </section>
 
-            <!-- Bottom Insights Row -->
+            <!-- Tariff Analysis & December Estimation Details -->
+            <section class="tariff-grid">
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                        <h3 class="card-title">Tiered Tariff Estimation</h3>
+                        <span id="tariffApproxBadge" class="pill-badge pill-amber">Approximate</span>
+                    </div>
+                    <p class="card-subtext" id="tariffProviderText">Loading tariff schedule...</p>
+                    <div class="weather-metrics-row" id="tariffSummaryBoxes" style="grid-template-columns: repeat(2, 1fr);"></div>
+                    <table class="tariff-table">
+                        <thead>
+                            <tr>
+                                <th>Slab</th>
+                                <th class="num">Units</th>
+                                <th class="num">Rate (₹/kWh)</th>
+                                <th class="num">Charge</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tariffSlabRows"></tbody>
+                    </table>
+                    <p class="card-subtext" id="tariffMissingNote" style="margin-top:0.65rem; color: var(--warning);"></p>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                        <h3 class="card-title">December 2026 Estimate Methodology</h3>
+                        <span class="pill-badge pill-amber">Month-to-Date Only</span>
+                    </div>
+                    <p class="card-subtext" id="decMethodMeta">As of December 11, 2026</p>
+                    <div class="weather-metrics-row" id="decDetailBoxes" style="grid-template-columns: repeat(2, 1fr); margin-top:0.85rem;"></div>
+                    <p id="decMethodDescription" class="explanation-text" style="font-size:0.8rem; margin-top:0.85rem;"></p>
+                </div>
+            </section>
+
+            <!-- AI Explanation & Savings Checklist -->
             <section class="bottom-grid">
-                <!-- AI Analysis Description -->
-                <div class="card insight-card ai-explanation">
-                    <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
-                        <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"/>
-                        </svg>
-                        <span>AI Advisory Summary</span>
-                    </h3>
-                    <div id="explanationBox" class="explanation-text">
-                        <!-- Dynamic text -->
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                        <h3 class="card-title" style="color: #60a5fa;">AI Advisory Summary</h3>
+                        <span id="advisorySourceBadge" class="pill-badge pill-muted">Loading</span>
                     </div>
+                    <div id="explanationBox" class="explanation-text"></div>
                 </div>
 
-                <!-- AI Savings Tips Checklist -->
-                <div class="card insight-card">
-                    <h3 class="card-title" style="color: var(--success); display: flex; align-items: center; gap: 0.5rem;">
-                        <svg style="width: 20px; height: 20px; fill: var(--success);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/>
-                        </svg>
-                        <span>Dynamic Saving Advisory</span>
-                    </h3>
-                    <div id="tipsBox" class="tips-list">
-                        <!-- Dynamic tips -->
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                        <h3 class="card-title" style="color: var(--success);">Personalized Saving Recommendations</h3>
+                        <span class="pill-badge pill-muted">Interactive Checklist</span>
+                    </div>
+                    <div id="tipsBox" class="tips-list"></div>
+                </div>
+            </section>
+
+            <!-- Energy Monitoring Agent -->
+            <section class="agent-section">
+                <div id="agentSection" class="card agent-card">
+                    <div class="agent-header">
+                        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                            <h3 class="card-title">Proactive Energy Monitoring Agent</h3>
+                            <span id="agentBadge" class="pill-badge pill-green">Normal</span>
+                            <span id="agentSeverityBadge" class="pill-badge pill-muted">Severity: Normal</span>
+                        </div>
+                        <span class="agent-pipeline">DETECTION → REASONING → DECISION → ALERT</span>
+                    </div>
+                    <div id="agentContent">
+                        <div class="card-loader"><div class="spinner-small"></div><span>Running threshold checks...</span></div>
                     </div>
                 </div>
             </section>
 
-            <!-- EnergyAdvisor AI Chat Section -->
-            <section class="chat-section" style="margin-top: 1.25rem; margin-bottom: 1rem;">
-                <div class="card chat-card-container">
-                    <h3 class="card-title" style="color: var(--primary); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                        <svg style="width: 20px; height: 20px; fill: var(--primary);" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
-                        </svg>
-                        <span>Ask EnergyAdvisor</span>
-                    </h3>
-                    <div class="chat-container-layout">
-                        <div id="chatHistory">
-                            <!-- Chat messages will dynamically appear here -->
+            <!-- Reactive AI Chatbot -->
+            <section class="chat-section">
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+                        <div>
+                            <h3 class="card-title" style="color: #60a5fa;">Ask EnergyAdvisor (Reactive Assistant)</h3>
+                            <p class="card-subtext" style="margin-top:0.1rem;">Grounded in the selected household's computed metrics, weather, tariff, and agent findings.</p>
                         </div>
-                        <div id="chatLoading" style="display: none; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; color: var(--text-secondary); font-size: 0.875rem;">
-                            <span class="typing-indicator-dot"></span>
-                            <span class="typing-indicator-dot"></span>
-                            <span class="typing-indicator-dot"></span>
-                            <span style="margin-left: 0.25rem;">Thinking...</span>
-                        </div>
-                        <div style="display: flex; gap: 0.75rem; align-items: center;">
-                            <input type="text" id="chatInput" placeholder="Ask EnergyAdvisor" />
-                            <button id="askBtn">
-                                <span>Ask AI</span>
-                            </button>
-                        </div>
+                        <span class="pill-badge pill-blue">Llama 3.1 + Rule Fallback</span>
+                    </div>
+
+                    <div class="prompt-chips">
+                        <button class="prompt-chip" type="button" data-q="Why did my electricity bill change?">Why did my bill change?</button>
+                        <button class="prompt-chip" type="button" data-q="Which appliance consumes the most electricity and what is its estimated cost?">Top appliance & cost?</button>
+                        <button class="prompt-chip" type="button" data-q="What is my December month-to-date consumption and estimate?">December MTD estimate?</button>
+                        <button class="prompt-chip" type="button" data-q="What is the current weather in my city?">Current weather?</button>
+                        <button class="prompt-chip" type="button" data-q="What does the monitoring alert mean?">Monitoring alert?</button>
+                    </div>
+
+                    <div id="chatHistory"></div>
+                    <div id="chatLoading" style="display: none; align-items: center; gap: 0.45rem; margin-bottom: 0.65rem; color: var(--text-secondary); font-size: 0.82rem;">
+                        <div class="spinner-small"></div>
+                        <span>Generating household-grounded response...</span>
+                    </div>
+                    <div style="display: flex; gap: 0.65rem;">
+                        <input type="text" id="chatInput" placeholder="Ask a question about this household's energy data..." />
+                        <button id="askBtn" class="btn-ui primary" type="button">Ask AI</button>
                     </div>
                 </div>
             </section>
         </div>
     </div>
 
-    <!-- Vanilla Javascript Logic -->
     <script>
-        // Core variables
-        let chartInstance = null;
+        let trendChartInstance = null;
+        let applianceChartInstance = null;
         let activeUserId = null;
+        let currentAnalysisData = null;
+        let currentTrendMode = 'kwh';
+        let currentAppChartMode = 'kwh';
 
         const welcomeView = document.getElementById('welcomeView');
         const dashboardView = document.getElementById('dashboardView');
+        const householdSwitcher = document.getElementById('householdSwitcher');
         const switchUserBtn = document.getElementById('switchUserBtn');
+        const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+        const refreshWeatherBtn = document.getElementById('refreshWeatherBtn');
         const chatHistory = document.getElementById('chatHistory');
         const chatInput = document.getElementById('chatInput');
         const askBtn = document.getElementById('askBtn');
         const chatLoading = document.getElementById('chatLoading');
 
-        // Document OnLoad Handler
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatInr(val) {
+            const num = Number(val || 0);
+            return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
-            // Wire profile card clicks
             document.querySelectorAll('.profile-card').forEach(card => {
                 card.addEventListener('click', () => {
-                    const userId = card.getAttribute('data-user-id');
-                    selectUser(userId);
+                    selectUser(card.getAttribute('data-user-id'));
                 });
             });
 
-            // Wire switch user button click
-            switchUserBtn.addEventListener('click', () => {
-                showWelcomeScreen();
+            householdSwitcher.addEventListener('change', (e) => {
+                if (e.target.value) selectUser(e.target.value);
             });
 
-            // Allow sending chat with Enter key
+            switchUserBtn.addEventListener('click', showWelcomeScreen);
+
+            downloadPdfBtn.addEventListener('click', () => {
+                if (!activeUserId) return;
+                window.location.href = `/api/report/${encodeURIComponent(activeUserId)}/pdf`;
+            });
+
+            refreshWeatherBtn.addEventListener('click', () => {
+                if (activeUserId) loadLiveWeather(activeUserId, true);
+            });
+
+            document.querySelectorAll('#trendChartTabs .tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#trendChartTabs .tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentTrendMode = btn.getAttribute('data-mode');
+                    if (currentAnalysisData) renderTrendChart(currentAnalysisData);
+                });
+            });
+
+            document.querySelectorAll('#applianceChartTabs .tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#applianceChartTabs .tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentAppChartMode = btn.getAttribute('data-app-mode');
+                    if (currentAnalysisData) renderApplianceChart(currentAnalysisData.appliances_breakdown || []);
+                });
+            });
+
+            document.querySelectorAll('.prompt-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chatInput.value = chip.getAttribute('data-q');
+                    submitChat();
+                });
+            });
+
             chatInput.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     submitChat();
                 }
             });
-
-            // Wire ask button
             askBtn.addEventListener('click', submitChat);
+
+            const urlUser = new URLSearchParams(window.location.search).get('user');
+            if (urlUser && ['usr_001', 'usr_002', 'usr_003'].includes(urlUser)) {
+                selectUser(urlUser);
+            }
         });
 
-        // Show welcome screen and clear state
         function showWelcomeScreen() {
             dashboardView.style.display = 'none';
             welcomeView.style.display = 'flex';
             chatHistory.innerHTML = '';
             activeUserId = null;
+            currentAnalysisData = null;
         }
 
-        // Switch view to dashboard and load user details
         function selectUser(userId) {
             activeUserId = userId;
+            householdSwitcher.value = userId;
+            chatHistory.innerHTML = '';
+            document.getElementById('globalErrorBanner').style.display = 'none';
             welcomeView.style.display = 'none';
             dashboardView.style.display = 'block';
-            loadAnalysis(userId);
+            loadDashboardData(userId);
         }
 
-        // Dual-Phase load: Instant metrics first, then Ollama analytics in background
-        async function loadAnalysis(userId) {
+        async function loadDashboardData(userId) {
             try {
-                // Phase 1: Fast load (exclude Ollama)
-                const fastResponse = await fetch(`/api/analyze/${userId}?quick=true`);
-                if (!fastResponse.ok) throw new Error('Quick analysis failed');
-                const fastData = await fastResponse.json();
-
+                // Phase 1: Instant deterministic backend calculations
+                const fastRes = await fetch(`/api/analyze/${encodeURIComponent(userId)}?quick=true`);
+                if (!fastRes.ok) throw new Error('Failed to load household metrics.');
+                const fastData = await fastRes.json();
                 if (activeUserId !== userId) return;
 
-                // Render metrics instantly
-                updateBillSummaryCards(fastData);
-                renderHistoricalChart(fastData.bills);
-                renderApplianceLoad(fastData.appliances_breakdown);
+                currentAnalysisData = fastData;
+                updateHeader(fastData.user);
+                updateSummaryCards(fastData);
+                renderHistoricalWeather(fastData);
+                renderTrendChart(fastData);
+                renderApplianceSection(fastData);
+                renderTariffSection(fastData);
+                renderDecemberSection(fastData.december_mtd);
 
-                // Show lightweight loading spinners inside the AI blocks
-                document.getElementById('explanationBox').innerHTML = `
-                    <div class="card-loader">
-                        <div class="spinner-small"></div>
-                        <span style="font-size: 0.85rem; font-weight: 500;">Analyzing grid data and weather impacts...</span>
-                    </div>
-                `;
+                document.getElementById('advisorySourceBadge').textContent = 'Generating...';
+                document.getElementById('advisorySourceBadge').className = 'pill-badge pill-muted';
+                document.getElementById('explanationBox').innerHTML = `<div class="card-loader"><div class="spinner-small"></div><span>Generating advisory summary...</span></div>`;
+                document.getElementById('tipsBox').innerHTML = `<div class="card-loader"><div class="spinner-small"></div><span>Preparing tailored recommendations...</span></div>`;
 
-                document.getElementById('tipsBox').innerHTML = `
-                    <div class="card-loader">
-                        <div class="spinner-small"></div>
-                        <span style="font-size: 0.85rem; font-weight: 500;">Curating personalized savings tips...</span>
-                    </div>
-                `;
+                // Parallel: Live Open-Meteo weather & Energy Monitoring Agent
+                loadLiveWeather(userId, false);
+                loadMonitoringAgent(userId);
 
-                // Phase 2: Background full load (Ollama)
-                const fullResponse = await fetch(`/api/analyze/${userId}`);
-                if (!fullResponse.ok) throw new Error('Full analysis failed');
-                const fullData = await fullResponse.json();
-
+                // Phase 2: Full AI analysis (Ollama or deterministic fallback)
+                const fullRes = await fetch(`/api/analyze/${encodeURIComponent(userId)}`);
+                if (!fullRes.ok) throw new Error('Full analysis request failed.');
+                const fullData = await fullRes.json();
                 if (activeUserId !== userId) return;
 
-                // Render the real AI advisory and tips
-                renderAIExplanation(fullData.explanation);
-                renderActionableTips(fullData.tips);
-
+                currentAnalysisData = fullData;
+                renderAIAdvisory(fullData);
             } catch (err) {
                 console.error(err);
                 if (activeUserId === userId) {
-                    document.getElementById('explanationBox').innerHTML = `<p style="color: var(--danger); font-size: 0.9rem;">An error occurred loading the analysis metrics.</p>`;
-                    document.getElementById('tipsBox').innerHTML = `<p style="color: var(--danger); font-size: 0.9rem;">An error occurred loading savings tips.</p>`;
+                    const banner = document.getElementById('globalErrorBanner');
+                    banner.textContent = `Dashboard error: ${err.message}`;
+                    banner.style.display = 'block';
                 }
             }
         }
 
-        // Card update layout logic
-        function updateBillSummaryCards(data) {
-            const userBills = data.bills || [];
-            
-            // Current month (June 2026) and Previous month (May 2026)
-            const billJune = userBills.find(b => b.billing_period === "June 2026") || {};
-            const billMay = userBills.find(b => b.billing_period === "May 2026") || {};
+        function updateHeader(user) {
+            const displayCity = user.display_city || user.city;
+            document.getElementById('activeHouseholdPill').innerHTML =
+                `<strong>${escapeHtml(user.name)}</strong> · ${escapeHtml(displayCity)} · Synthetic Demo`;
+        }
 
-            const juneAmount = billJune.amount_inr || 0;
-            const mayAmount = billMay.amount_inr || 0;
-            const juneKwh = billJune.consumption_kwh || 0;
-            const mayKwh = billMay.consumption_kwh || 0;
+        function updateSummaryCards(data) {
+            const bc = data.bill_change || {};
+            const dec = data.december_mtd;
 
-            document.getElementById('currentBillVal').textContent = `₹${juneAmount.toLocaleString('en-IN')}`;
-            document.getElementById('currentConsumptionVal').textContent = `${juneKwh.toLocaleString('en-IN')} kWh consumed`;
+            document.getElementById('currentBillLabel').textContent = bc.month_curr || 'Latest Completed';
+            document.getElementById('currentBillVal').textContent = formatInr(bc.curr_amount);
+            document.getElementById('currentConsumptionVal').textContent = `${Number(bc.curr_kwh || 0).toLocaleString('en-IN')} kWh · Completed record`;
 
-            document.getElementById('previousBillVal').textContent = `₹${mayAmount.toLocaleString('en-IN')}`;
-            document.getElementById('previousConsumptionVal').textContent = `${mayKwh.toLocaleString('en-IN')} kWh consumed`;
+            document.getElementById('previousBillLabel').textContent = bc.month_prev || 'Previous Completed';
+            document.getElementById('previousBillVal').textContent = formatInr(bc.prev_amount);
+            document.getElementById('previousConsumptionVal').textContent = `${Number(bc.prev_kwh || 0).toLocaleString('en-IN')} kWh · Completed record`;
 
             const changeCard = document.getElementById('changeCard');
             const changeVal = document.getElementById('changeVal');
             const changeSubtext = document.getElementById('changeSubtext');
+            document.getElementById('comparisonPeriodBadge').textContent = `${(bc.month_prev || '').split(' ')[0]} → ${(bc.month_curr || '').split(' ')[0]}`;
 
-            const amtDelta = data.bill_change.amount_change_inr || 0;
-            const pctDelta = data.bill_change.amount_pct_change || 0;
+            const billPct = Number(bc.amount_pct_change || 0);
+            const kwhPct = Number(bc.consumption_pct_change || 0);
+            const amtDelta = Number(bc.amount_change_inr || 0);
+            const kwhDelta = Number(bc.consumption_change_kwh || 0);
 
-            // Clear classes
             changeCard.className = 'card summary-card change';
-            
-            if (amtDelta > 0) {
-                changeCard.classList.add('increase');
-                changeVal.innerHTML = `▲ +${pctDelta}% <span style="font-size: 1.15rem; font-weight: 500; opacity: 0.8; font-family: var(--font-body); margin-left: 0.25rem;">(₹${amtDelta.toLocaleString('en-IN')})</span>`;
-                changeSubtext.textContent = `Increased by ₹${amtDelta.toLocaleString('en-IN')} vs May`;
-            } else if (amtDelta < 0) {
-                changeCard.classList.add('decrease');
-                changeVal.innerHTML = `▼ ${pctDelta}% <span style="font-size: 1.15rem; font-weight: 500; opacity: 0.8; font-family: var(--font-body); margin-left: 0.25rem;">(₹${Math.abs(amtDelta).toLocaleString('en-IN')})</span>`;
-                changeSubtext.textContent = `Decreased by ₹${Math.abs(amtDelta).toLocaleString('en-IN')} vs May`;
-            } else {
-                changeVal.textContent = '0.0%';
-                changeSubtext.textContent = 'No billing variation';
+            if (amtDelta > 0) changeCard.classList.add('increase');
+            else if (amtDelta < 0) changeCard.classList.add('decrease');
+
+            const billSign = billPct > 0 ? '+' : '';
+            const kwhSign = kwhPct > 0 ? '+' : '';
+            changeVal.innerHTML = `${billSign}${billPct.toFixed(1)}% <span style="font-size:0.9rem; font-weight:500; color:var(--text-secondary);">bill</span>`;
+            changeSubtext.textContent = `Consumption: ${kwhSign}${kwhPct.toFixed(1)}% (${kwhDelta > 0 ? '+' : ''}${kwhDelta.toFixed(1)} kWh, ${amtDelta > 0 ? '+' : ''}${formatInr(amtDelta)})`;
+
+            if (dec) {
+                document.getElementById('decMtdLabel').textContent = `${dec.billing_period} (MTD)`;
+                document.getElementById('decMtdVal').textContent = `${dec.mtd_consumption_kwh} kWh`;
+                document.getElementById('decMtdSubtext').textContent =
+                    `As of ${dec.as_of_date} (${dec.days_elapsed}/${dec.days_in_month}d) · Est. end: ${dec.projected_month_end_kwh} kWh (~${formatInr(dec.projected_month_end_bill_inr)})`;
             }
         }
 
-        // Render historical chart layout via Chart.js
-        function renderHistoricalChart(bills) {
-            const chartContext = document.getElementById('consumptionChart').getContext('2d');
-            
-            // Destroy existing instances
-            if (chartInstance) {
-                chartInstance.destroy();
+        async function loadLiveWeather(userId, forceRefresh) {
+            const container = document.getElementById('liveWeatherContent');
+            const badge = document.getElementById('liveWeatherBadge');
+            const meta = document.getElementById('liveWeatherMeta');
+            refreshWeatherBtn.disabled = true;
+
+            if (forceRefresh) {
+                container.innerHTML = `<div class="card-loader"><div class="spinner-small"></div><span>Refreshing Open-Meteo weather...</span></div>`;
             }
 
-            // Map and sort billing history chronologically
-            const sortedBills = [...bills].sort((a, b) => {
-                const months = {
-                    "January": 1, "February": 2, "March": 3, "April": 4, "May": 5,
-                    "June": 6, "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12
-                };
-                const monthA = months[a.billing_period.split(' ')[0]] || 0;
-                const monthB = months[b.billing_period.split(' ')[0]] || 0;
-                return monthA - monthB;
-            });
+            try {
+                const url = `/api/weather/${encodeURIComponent(userId)}${forceRefresh ? '?refresh=true' : ''}`;
+                const res = await fetch(url);
+                const w = await res.json();
+                if (activeUserId !== userId) return;
 
-            const labels = sortedBills.map(b => b.billing_period.split(' ')[0]);
-            const kwhValues = sortedBills.map(b => b.consumption_kwh);
-            const inrValues = sortedBills.map(b => b.amount_inr);
+                if (w.available && w.current) {
+                    const cur = w.current;
+                    if (w.is_stale) {
+                        badge.className = 'pill-badge pill-amber';
+                        badge.textContent = 'Stale Cache';
+                        meta.textContent = `${w.display_city} · Last updated: ${w.last_updated} (${w.error})`;
+                    } else {
+                        badge.className = 'pill-badge pill-green';
+                        badge.textContent = w.cache_hit ? 'Live (Cached)' : 'Live';
+                        meta.textContent = `${w.display_city} · Updated: ${w.last_updated}`;
+                    }
 
-            chartInstance = new Chart(chartContext, {
+                    let forecastHtml = '';
+                    if (Array.isArray(w.forecast) && w.forecast.length > 0) {
+                        forecastHtml = `<div class="forecast-strip">` +
+                            w.forecast.map(day => `
+                                <div class="forecast-chip">
+                                    <div style="color:var(--text-muted); font-size:0.68rem;">${escapeHtml(day.date)}</div>
+                                    <div style="font-weight:600; margin:0.1rem 0;">${day.temp_min_c ?? '—'}°C – ${day.temp_max_c ?? '—'}°C</div>
+                                    <div style="color:var(--text-secondary); font-size:0.71rem;">${escapeHtml(day.condition)}</div>
+                                </div>
+                            `).join('') +
+                            `</div>`;
+                    }
+
+                    container.innerHTML = `
+                        <div class="weather-metrics-row">
+                            <div class="mini-stat">
+                                <div class="mini-stat-label">Temperature</div>
+                                <div class="mini-stat-val">${cur.temperature_c}°C</div>
+                                <div class="card-subtext" style="margin-top:0.15rem;">Feels like ${cur.feels_like_c ?? cur.temperature_c}°C</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-label">Humidity</div>
+                                <div class="mini-stat-val">${cur.humidity_pct ?? '—'}%</div>
+                                <div class="card-subtext" style="margin-top:0.15rem;">Relative</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-label">Condition</div>
+                                <div class="mini-stat-val" style="font-size:0.92rem;">${escapeHtml(cur.condition)}</div>
+                                <div class="card-subtext" style="margin-top:0.15rem;">Open-Meteo</div>
+                            </div>
+                            <div class="mini-stat">
+                                <div class="mini-stat-label">Wind Speed</div>
+                                <div class="mini-stat-val">${cur.wind_speed_kmh ?? '—'} km/h</div>
+                                <div class="card-subtext" style="margin-top:0.15rem;">10m surface</div>
+                            </div>
+                        </div>
+                        ${forecastHtml}
+                    `;
+                } else {
+                    badge.className = 'pill-badge pill-red';
+                    badge.textContent = 'Unavailable';
+                    meta.textContent = `${w.display_city || ''} · Live weather unreachable`;
+                    container.innerHTML = `
+                        <div style="margin-top:0.75rem; padding:0.75rem; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.22); border-radius:6px; font-size:0.82rem; color:#fca5a5;">
+                            Live weather could not be retrieved (${escapeHtml(w.error || 'network unavailable')}). Historical monthly weather is shown separately on the right and is never substituted for present conditions.
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                if (activeUserId !== userId) return;
+                badge.className = 'pill-badge pill-red';
+                badge.textContent = 'Error';
+                meta.textContent = 'Weather endpoint error';
+                container.innerHTML = `<p class="card-subtext" style="color:var(--danger);">Unable to contact backend weather endpoint.</p>`;
+            } finally {
+                refreshWeatherBtn.disabled = false;
+            }
+        }
+
+        function renderHistoricalWeather(data) {
+            const w = data.weather || {};
+            const bc = data.bill_change || {};
+            const prev = w.prev || {};
+            const curr = w.curr || {};
+            const container = document.getElementById('historicalWeatherContent');
+            container.innerHTML = `
+                <div class="mini-stat">
+                    <div class="mini-stat-label">${escapeHtml(bc.month_prev || 'Previous')}</div>
+                    <div class="mini-stat-val">${prev.avg_temp_c ?? 'N/A'}°C</div>
+                    <div class="card-subtext" style="margin-top:0.15rem;">${prev.humidity_pct ?? 'N/A'}% · ${escapeHtml(prev.weather_condition || 'N/A')}</div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-label">${escapeHtml(bc.month_curr || 'Latest')}</div>
+                    <div class="mini-stat-val">${curr.avg_temp_c ?? 'N/A'}°C (${w.temp_delta_c >= 0 ? '+' : ''}${w.temp_delta_c ?? 0}°C)</div>
+                    <div class="card-subtext" style="margin-top:0.15rem;">${curr.humidity_pct ?? 'N/A'}% · ${escapeHtml(curr.weather_condition || 'N/A')}</div>
+                </div>
+            `;
+        }
+
+        function renderTrendChart(data) {
+            const ctx = document.getElementById('consumptionChart').getContext('2d');
+            if (trendChartInstance) trendChartInstance.destroy();
+
+            const completed = data.completed_bills || data.bills || [];
+            const dec = data.december_mtd;
+            const bc = data.bill_change || {};
+
+            if (currentTrendMode === 'compare') {
+                trendChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: [bc.month_prev || 'Previous', bc.month_curr || 'Latest Completed'],
+                        datasets: [
+                            {
+                                label: 'Consumption (kWh)',
+                                data: [bc.prev_kwh || 0, bc.curr_kwh || 0],
+                                backgroundColor: ['#64748b', '#2563eb'],
+                                borderRadius: 6,
+                                yAxisID: 'y',
+                            },
+                            {
+                                label: 'Bill (₹)',
+                                data: [bc.prev_amount || 0, bc.curr_amount || 0],
+                                backgroundColor: ['#475569', '#10b981'],
+                                borderRadius: 6,
+                                yAxisID: 'y1',
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#a1a1aa', font: { size: 11 } } }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#a1a1aa' } },
+                            y: { position: 'left', grid: { color: '#27272a' }, ticks: { color: '#93c5fd' }, title: { display: true, text: 'kWh', color: '#93c5fd' } },
+                            y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#6ee7b7' }, title: { display: true, text: '₹', color: '#6ee7b7' } }
+                        }
+                    }
+                });
+                return;
+            }
+
+            const labels = completed.map(b => b.billing_period.split(' ')[0].slice(0, 3));
+            const values = completed.map(b => currentTrendMode === 'bill' ? b.amount_inr : b.consumption_kwh);
+            const colors = completed.map(() => currentTrendMode === 'bill' ? '#10b981' : '#2563eb');
+
+            if (dec) {
+                labels.push('Dec (MTD)');
+                values.push(currentTrendMode === 'bill' ? dec.mtd_estimated_bill_inr : dec.mtd_consumption_kwh);
+                colors.push('#f59e0b');
+            }
+
+            trendChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Monthly kWh',
-                            data: kwhValues,
-                            backgroundColor: '#2563eb',
-                            borderColor: '#2563eb',
-                            borderWidth: 1,
-                            borderRadius: 4,
-                            borderSkipped: false,
-                            yAxisID: 'y'
-                        }
-                    ]
+                    labels,
+                    datasets: [{
+                        label: currentTrendMode === 'bill' ? 'Monthly Bill (₹)' : 'Consumption (kWh)',
+                        data: values,
+                        backgroundColor: colors,
+                        borderRadius: 5,
+                    }]
                 },
                 options: {
                     responsive: true,
@@ -1113,171 +1543,354 @@
                         legend: { display: false },
                         tooltip: {
                             backgroundColor: '#18181b',
-                            titleFont: { family: 'Inter', size: 12, weight: 'bold' },
-                            bodyFont: { family: 'Inter', size: 11 },
-                            borderColor: '#27272a',
+                            borderColor: '#3f3f46',
                             borderWidth: 1,
-                            padding: 8,
-                            displayColors: false,
                             callbacks: {
                                 label: function(context) {
-                                    const rawVal = context.raw;
-                                    const index = context.dataIndex;
-                                    const cost = inrValues[index];
-                                    return [
-                                        `Energy: ${rawVal} kWh`,
-                                        `Cost: ₹${cost.toLocaleString('en-IN')}`
-                                    ];
+                                    const idx = context.dataIndex;
+                                    const isDec = dec && idx === labels.length - 1;
+                                    if (isDec) {
+                                        return currentTrendMode === 'bill'
+                                            ? [`MTD Tariff Est.: ${formatInr(dec.mtd_estimated_bill_inr)}`, `Proj. Month-End: ~${formatInr(dec.projected_month_end_bill_inr)}`]
+                                            : [`MTD Usage (${dec.days_elapsed}d): ${dec.mtd_consumption_kwh} kWh`, `Proj. Month-End: ~${dec.projected_month_end_kwh} kWh`];
+                                    }
+                                    const b = completed[idx];
+                                    return [`Energy: ${b.consumption_kwh} kWh`, `Bill: ${formatInr(b.amount_inr)} (${b.payment_status})`];
                                 }
                             }
                         }
                     },
                     scales: {
-                        x: {
-                            grid: { display: false, drawBorder: false },
-                            ticks: { color: '#a1a1aa', font: { family: 'Inter', size: 10 } }
-                        },
-                        y: {
-                            grid: { color: '#27272a', drawBorder: false },
-                            ticks: { color: '#a1a1aa', font: { family: 'Inter', size: 10 } }
-                        }
+                        x: { grid: { display: false }, ticks: { color: '#a1a1aa', font: { size: 11 } } },
+                        y: { grid: { color: '#27272a' }, ticks: { color: '#a1a1aa', font: { size: 11 } } }
                     }
                 }
             });
         }
 
-        // Render Appliance Progress items list
-        function renderApplianceLoad(appliances) {
+        function renderApplianceSection(data) {
+            const appliances = data.appliances_breakdown || [];
+            const bc = data.bill_change || {};
+            document.getElementById('applianceSubtitle').textContent =
+                `For ${bc.month_curr || 'Latest Month'} (top slab ₹${bc.tariff_slab_rate_curr ?? 0}/kWh)`;
+
+            renderApplianceChart(appliances);
+
             const listContainer = document.getElementById('applianceList');
             listContainer.innerHTML = '';
+            const sorted = [...appliances].sort((a, b) => b.estimated_monthly_consumption_kwh - a.estimated_monthly_consumption_kwh);
+            const totalKwh = sorted.reduce((acc, a) => acc + a.estimated_monthly_consumption_kwh, 0);
 
-            // Sum total cost for percentage ratios
-            const totalCost = appliances.reduce((sum, item) => sum + item.estimated_monthly_cost_inr, 0);
+            sorted.forEach(app => {
+                const share = totalKwh > 0 ? Math.round((app.estimated_monthly_consumption_kwh / totalKwh) * 100) : 0;
+                const pctBadge = (app.pct_change !== null && app.pct_change !== undefined && app.pct_change !== 0)
+                    ? `<span style="color:${app.pct_change >= 20 ? 'var(--warning)' : 'var(--text-muted)'}; font-size:0.7rem;">(${app.pct_change > 0 ? '+' : ''}${app.pct_change}% MoM)</span>`
+                    : '';
 
-            // Sort by consumption desc
-            const sortedApp = [...appliances].sort((a, b) => b.estimated_monthly_consumption_kwh - a.estimated_monthly_consumption_kwh);
-
-            sortedApp.forEach(app => {
-                const percent = totalCost > 0 ? Math.round((app.estimated_monthly_cost_inr / totalCost) * 100) : 0;
-                
-                const appItem = document.createElement('div');
-                appItem.className = 'appliance-item';
-                appItem.innerHTML = `
-                    <div class="appliance-meta" style="align-items: flex-start;">
+                const item = document.createElement('div');
+                item.className = 'appliance-item';
+                item.innerHTML = `
+                    <div class="appliance-meta">
                         <div>
-                            <span class="appliance-name" style="font-size: 0.85rem;">${app.name}</span>
-                            <span class="appliance-sub">(${app.wattage}W · ${app.daily_usage_hours}h/d)</span>
+                            <span class="appliance-name">${escapeHtml(app.name)}</span>
+                            <span class="appliance-sub"> · ${app.wattage}W · ${app.daily_usage_hours}h/d ${pctBadge}</span>
                         </div>
-                        <div class="appliance-units" style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; font-size: 0.8rem;">
-                            <div>${app.estimated_monthly_consumption_kwh} kWh</div>
-                            <div class="appliance-sub" style="margin-top: 0.1rem; font-weight: 500;">₹${Math.round(app.estimated_monthly_cost_inr).toLocaleString('en-IN')}/m</div>
+                        <div style="text-align:right; font-size:0.78rem;">
+                            <div style="font-weight:600;">${app.estimated_monthly_consumption_kwh} kWh (${share}%)</div>
+                            <div class="appliance-sub">Est. ${formatInr(app.estimated_monthly_cost_inr)}/mo</div>
                         </div>
                     </div>
                     <div class="progress-bar-container">
-                        <div class="progress-bar" style="width: 0%;"></div>
+                        <div class="progress-bar" style="width:${share}%;"></div>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        function renderApplianceChart(appliances) {
+            const ctx = document.getElementById('applianceChart').getContext('2d');
+            if (applianceChartInstance) applianceChartInstance.destroy();
+
+            const sorted = [...appliances].sort((a, b) => b.estimated_monthly_consumption_kwh - a.estimated_monthly_consumption_kwh);
+            const labels = sorted.map(a => a.name);
+            const values = sorted.map(a =>
+                currentAppChartMode === 'cost' ? a.estimated_monthly_cost_inr : a.estimated_monthly_consumption_kwh
+            );
+
+            applianceChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: currentAppChartMode === 'cost' ? 'Est. Cost (₹)' : 'Est. Usage (kWh)',
+                        data: values,
+                        backgroundColor: currentAppChartMode === 'cost' ? '#10b981' : '#3b82f6',
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#27272a' }, ticks: { color: '#a1a1aa', font: { size: 10 } } },
+                        y: { grid: { display: false }, ticks: { color: '#e4e4e7', font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        function renderTariffSection(data) {
+            const t = data.tariff_analysis || {};
+            document.getElementById('tariffProviderText').textContent =
+                `${t.provider || 'Utility'} · Calculated on ${t.consumption_kwh || 0} kWh (${t.billing_period || ''})`;
+
+            const badge = document.getElementById('tariffApproxBadge');
+            badge.className = t.is_approximate ? 'pill-badge pill-amber' : 'pill-badge pill-green';
+            badge.textContent = t.is_approximate ? 'Approximate Estimate' : 'Exact Configured';
+
+            document.getElementById('tariffSummaryBoxes').innerHTML = `
+                <div class="mini-stat">
+                    <div class="mini-stat-label">Energy + Fixed + Other</div>
+                    <div class="mini-stat-val">${formatInr(t.energy_charges_inr)} + ${formatInr(t.fixed_charge_inr)} + ${formatInr(t.other_charges_inr)}</div>
+                    <div class="card-subtext" style="margin-top:0.15rem;">Est. Total: <strong>${formatInr(t.estimated_total_inr)}</strong></div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-label">Supplied Synthetic Bill</div>
+                    <div class="mini-stat-val">${formatInr(t.supplied_bill_inr)}</div>
+                    <div class="card-subtext" style="margin-top:0.15rem;">Top slab: ₹${Number(t.highest_slab_rate_inr || 0).toFixed(2)}/kWh · Eff. ₹${Number(t.effective_rate_inr || 0).toFixed(2)}/kWh</div>
+                </div>
+            `;
+
+            const rows = (t.slab_breakdown || []).map(s => `
+                <tr>
+                    <td>${escapeHtml(s.range_label)}</td>
+                    <td class="num">${s.units_billed} kWh</td>
+                    <td class="num">₹${Number(s.rate_per_kwh).toFixed(2)}</td>
+                    <td class="num">${formatInr(s.charge_inr)}</td>
+                </tr>
+            `).join('');
+            document.getElementById('tariffSlabRows').innerHTML = rows;
+
+            const missing = t.missing_inputs || [];
+            document.getElementById('tariffMissingNote').textContent = missing.length > 0
+                ? `Approximation note: Missing tariff inputs (${missing.join(', ')}) are not configured in tariff.json; supplied bill records remain separate.`
+                : '';
+        }
+
+        function renderDecemberSection(dec) {
+            if (!dec) {
+                document.getElementById('decMethodDescription').textContent = 'No partial month-to-date data available.';
+                return;
+            }
+            document.getElementById('decMethodMeta').textContent =
+                `As of ${dec.as_of_date} (${dec.days_elapsed} of ${dec.days_in_month} days elapsed) · Synthetic Demo`;
+
+            const mtdT = dec.mtd_tariff_breakdown || {};
+            const projT = dec.projected_tariff_breakdown || {};
+
+            document.getElementById('decDetailBoxes').innerHTML = `
+                <div class="mini-stat">
+                    <div class="mini-stat-label">Month-to-Date (Actual Demo)</div>
+                    <div class="mini-stat-val">${dec.mtd_consumption_kwh} kWh</div>
+                    <div class="card-subtext" style="margin-top:0.15rem;">${dec.daily_avg_kwh} kWh/day · MTD Tariff Est. ${formatInr(mtdT.estimated_total_inr)}</div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-label">Month-End Projection (Est.)</div>
+                    <div class="mini-stat-val">${dec.projected_month_end_kwh} kWh</div>
+                    <div class="card-subtext" style="margin-top:0.15rem;">Approx. Bill ${formatInr(projT.estimated_total_inr)} (not a final bill)</div>
+                </div>
+            `;
+
+            document.getElementById('decMethodDescription').textContent =
+                `${dec.estimation_method} ${dec.note}`;
+        }
+
+        function renderAIAdvisory(data) {
+            const sourceBadge = document.getElementById('advisorySourceBadge');
+            const headerBadge = document.getElementById('aiStatusBadge');
+
+            if (data.ai_source === 'ollama') {
+                sourceBadge.className = 'pill-badge pill-green';
+                sourceBadge.textContent = 'Llama 3.1 (Ollama)';
+                headerBadge.className = 'badge-ai';
+                headerBadge.textContent = 'Ollama Llama 3.1 Active';
+            } else {
+                sourceBadge.className = 'pill-badge pill-amber';
+                sourceBadge.textContent = 'Deterministic Fallback';
+                headerBadge.className = 'badge-ai fallback';
+                headerBadge.textContent = 'Fallback Mode (Ollama Offline)';
+            }
+
+            const explBox = document.getElementById('explanationBox');
+            const paras = (data.explanation || '').split('\n\n').filter(Boolean);
+            explBox.innerHTML = paras.map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
+
+            const tipsBox = document.getElementById('tipsBox');
+            tipsBox.innerHTML = '';
+            (data.tips || []).forEach((tip) => {
+                const div = document.createElement('div');
+                div.className = 'tip-item';
+                div.innerHTML = `<div class="tip-checkbox"></div><div class="tip-content">${escapeHtml(tip)}</div>`;
+                const cb = div.querySelector('.tip-checkbox');
+                div.addEventListener('click', () => cb.classList.toggle('checked'));
+                tipsBox.appendChild(div);
+            });
+        }
+
+        async function loadMonitoringAgent(userId) {
+            const agentSection = document.getElementById('agentSection');
+            const agentContent = document.getElementById('agentContent');
+            const agentBadge = document.getElementById('agentBadge');
+            const sevBadge = document.getElementById('agentSeverityBadge');
+
+            agentSection.className = 'card agent-card';
+            agentBadge.className = 'pill-badge pill-muted';
+            agentBadge.textContent = 'Checking...';
+            agentContent.innerHTML = `<div class="card-loader"><div class="spinner-small"></div><span>Running threshold checks...</span></div>`;
+
+            try {
+                const res = await fetch(`/api/agent/${encodeURIComponent(userId)}`);
+                if (!res.ok) throw new Error('Agent request failed');
+                const data = await res.json();
+                if (activeUserId !== userId) return;
+
+                renderAgentResult(data, agentSection, agentContent, agentBadge, sevBadge);
+            } catch (err) {
+                if (activeUserId !== userId) return;
+                agentBadge.className = 'pill-badge pill-red';
+                agentBadge.textContent = 'Unavailable';
+                agentContent.innerHTML = `<p class="card-subtext">Monitoring agent unavailable; dashboard metrics remain active.</p>`;
+            }
+        }
+
+        function renderAgentResult(data, agentSection, agentContent, agentBadge, sevBadge) {
+            const severity = data.severity || 'Normal';
+            const historyList = data.alert_history || [];
+
+            if (data.status === 'alert') {
+                const isHigh = severity.toLowerCase() === 'high';
+                agentSection.className = `card agent-card ${isHigh ? 'agent-high' : 'agent-moderate'}`;
+                agentBadge.className = `pill-badge ${isHigh ? 'pill-red' : 'pill-amber'}`;
+                agentBadge.textContent = 'Anomaly Detected';
+                sevBadge.className = `pill-badge ${isHigh ? 'pill-red' : 'pill-amber'}`;
+                sevBadge.textContent = `Severity: ${severity}`;
+
+                let html = `
+                    <div class="agent-details">
+                        <div class="agent-detail-item">
+                            <div class="agent-detail-label">Observation Period</div>
+                            <div class="agent-detail-value">${escapeHtml(data.month_prev)} → ${escapeHtml(data.month_curr)}</div>
+                        </div>
+                        <div class="agent-detail-item">
+                            <div class="agent-detail-label">Thresholds Crossed</div>
+                            <div class="agent-detail-value">${escapeHtml(data.threshold_crossed || 'Threshold exceeded')}</div>
+                        </div>
+                        <div class="agent-detail-item">
+                            <div class="agent-detail-label">Consumption / Bill Change</div>
+                            <div class="agent-detail-value">${data.consumption_pct_change > 0 ? '+' : ''}${data.consumption_pct_change}% kWh · ${data.bill_pct_change > 0 ? '+' : ''}${data.bill_pct_change}% ₹</div>
+                        </div>
+                        <div class="agent-detail-item">
+                            <div class="agent-detail-label">Main Contributor</div>
+                            <div class="agent-detail-value">${escapeHtml(data.main_contributor)} (${data.main_contributor_kwh} kWh/mo)</div>
+                        </div>
+                        <div class="agent-detail-item">
+                            <div class="agent-detail-label">Explanation</div>
+                            <div class="agent-detail-value">${escapeHtml(data.issue)}</div>
+                        </div>
+                        <div class="agent-detail-item">
+                            <div class="agent-detail-label">Recommended Action</div>
+                            <div class="agent-detail-value">${escapeHtml(data.recommended_action)}</div>
+                        </div>
                     </div>
                 `;
 
-                listContainer.appendChild(appItem);
+                if (data.llm_insight) {
+                    html += `<div class="agent-llm-insight"><strong>Llama 3.1 Insight:</strong> ${escapeHtml(data.llm_insight)}</div>`;
+                }
 
-                // Trigger smooth progress animation
-                setTimeout(() => {
-                    const bar = appItem.querySelector('.progress-bar');
-                    if (bar) bar.style.width = `${percent}%`;
-                }, 50);
-            });
-        }
+                html += renderAlertHistoryHtml(historyList, data.severity_rule_summary);
+                agentContent.innerHTML = html;
+            } else {
+                agentSection.className = 'card agent-card';
+                agentBadge.className = 'pill-badge pill-green';
+                agentBadge.textContent = 'Normal';
+                sevBadge.className = 'pill-badge pill-green';
+                sevBadge.textContent = 'Severity: Normal';
 
-        // Render AI explanation box with clean paragraph tags
-        function renderAIExplanation(text) {
-            const box = document.getElementById('explanationBox');
-            
-            // Format text paragraphs based on newlines
-            const formatted = text.split('\n\n').map(para => {
-                return `<p>${para.replace(/\n/g, '<br>')}</p>`;
-            }).join('');
-            
-            box.innerHTML = formatted;
-        }
-
-        // Render dynamic save checklist items
-        function renderActionableTips(tips) {
-            const box = document.getElementById('tipsBox');
-            box.innerHTML = '';
-
-            tips.forEach((tip, idx) => {
-                const tipId = `tip-check-${idx}`;
-                const tipDiv = document.createElement('div');
-                tipDiv.className = 'tip-item';
-                tipDiv.innerHTML = `
-                    <div class="tip-checkbox" id="${tipId}"></div>
-                    <div class="tip-content">${tip}</div>
+                agentContent.innerHTML = `
+                    <p style="font-size:0.88rem; color:var(--text-secondary);">${escapeHtml(data.message)}</p>
+                    <p class="card-subtext">Period: ${escapeHtml(data.month_prev)} → ${escapeHtml(data.month_curr)} · Observed: ${escapeHtml(data.observation_date || '')}</p>
+                    ${renderAlertHistoryHtml(historyList, data.severity_rule_summary)}
                 `;
-                
-                // Add interactive checking state
-                const checkbox = tipDiv.querySelector('.tip-checkbox');
-                tipDiv.addEventListener('click', () => {
-                    checkbox.classList.toggle('checked');
-                });
+            }
+        }
 
-                box.appendChild(tipDiv);
-            });
+        function renderAlertHistoryHtml(historyList, ruleSummary) {
+            const ruleNote = ruleSummary ? `<p class="card-subtext" style="margin-top:0.5rem;">${escapeHtml(ruleSummary)}</p>` : '';
+            if (!historyList || historyList.length === 0) {
+                return `${ruleNote}<div class="alert-history-box"><span class="card-label">Alert History (This Household)</span><p class="card-subtext">No prior alerts recorded for this household.</p></div>`;
+            }
+            const items = historyList.slice(0, 5).map(ev => `
+                <div class="alert-history-item">
+                    <span><strong>${escapeHtml(ev.severity)}</strong> · ${escapeHtml(ev.month_prev)} → ${escapeHtml(ev.month_curr)} · ${escapeHtml((ev.thresholds_crossed || []).join(', '))}</span>
+                    <span style="color:var(--text-muted);">${escapeHtml(ev.observed_at)}</span>
+                </div>
+            `).join('');
+            return `${ruleNote}<div class="alert-history-box"><span class="card-label">Alert History (Deduplicated · This Household)</span>${items}</div>`;
         }
 
         async function submitChat() {
             const question = chatInput.value.trim();
-            if (!question) return;
+            if (!question || !activeUserId) return;
 
-            if (!activeUserId) return;
-
-            // Clear input box
+            const requestUserId = activeUserId;
             chatInput.value = '';
-
-            // Add user message to chat history
             appendChatMessage(question, 'user');
 
-            // Show loading animation and disable input/button
             chatLoading.style.display = 'flex';
             chatInput.disabled = true;
             askBtn.disabled = true;
 
-            // Scroll chat to bottom
-            chatHistory.scrollTop = chatHistory.scrollHeight;
-
             try {
-                const response = await fetch('/api/chat', {
+                const res = await fetch('/api/chat', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ user_id: activeUserId, question: question })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: requestUserId, question })
                 });
+                const data = await res.json();
+                if (activeUserId !== requestUserId) return;
 
-                const data = await response.json();
-                if (response.ok) {
-                    appendChatMessage(data.answer || "No response received.", 'advisor');
+                if (res.ok) {
+                    const meta = data.ai_source === 'ollama' ? 'Llama 3.1 (Ollama)' : 'Deterministic Fallback (Ollama offline)';
+                    appendChatMessage(data.answer || 'No response received.', 'advisor', meta);
                 } else {
-                    appendChatMessage(data.error || "Failed to generate a response. Please try again.", 'advisor');
+                    appendChatMessage(data.error || 'Unable to process question.', 'advisor', 'Error');
                 }
             } catch (err) {
-                console.error(err);
-                appendChatMessage("Network error. Could not connect to advisor service.", 'advisor');
+                if (activeUserId === requestUserId) {
+                    appendChatMessage('Network error connecting to EnergyAdvisor backend.', 'advisor', 'Error');
+                }
             } finally {
-                // Hide loading animation and enable input/button
                 chatLoading.style.display = 'none';
                 chatInput.disabled = false;
                 askBtn.disabled = false;
                 chatInput.focus();
-
-                // Scroll to bottom
-                chatHistory.scrollTop = chatHistory.scrollHeight;
             }
         }
 
-        function appendChatMessage(text, sender) {
+        function appendChatMessage(text, sender, metaLabel) {
             const msgDiv = document.createElement('div');
             msgDiv.className = `chat-message ${sender}`;
             msgDiv.textContent = text;
+            if (metaLabel) {
+                const meta = document.createElement('span');
+                meta.className = 'chat-meta';
+                meta.textContent = metaLabel;
+                msgDiv.appendChild(meta);
+            }
             chatHistory.appendChild(msgDiv);
             chatHistory.scrollTop = chatHistory.scrollHeight;
         }

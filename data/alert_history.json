@@ -1,0 +1,21 @@
+[
+  {
+    "user_id": "usr_003",
+    "household_name": "Anita",
+    "month_prev": "October 2026",
+    "month_curr": "November 2026",
+    "severity": "High",
+    "primary_threshold": "bill_increase",
+    "thresholds_crossed": [
+      "Consumption +30.5% (>=15%)",
+      "Bill +38.9% (>=15%)",
+      "Heater (Winter) +642.9% (>=20%)"
+    ],
+    "consumption_pct_change": 30.5,
+    "bill_pct_change": 38.9,
+    "main_contributor": "Heater (Winter)",
+    "issue": "Bill amount increased by 38.9% (\u20b9+1330) from October 2026 to November 2026.",
+    "recommended_action": "Audit Heater (Winter) daily operating hours (234.0 kWh/mo estimated) and shift usage away from peak demand periods.",
+    "observed_at": "2026-12-11 20:21 IST"
+  }
+]

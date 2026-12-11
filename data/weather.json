@@ -6,37 +6,78 @@
         "month": "January 2026",
         "avg_temp_c": 21.5,
         "humidity_pct": 55,
-        "weather_condition": "Pleasant"
+        "weather_condition": "Pleasant",
+        "is_synthetic": true
       },
       {
         "month": "February 2026",
         "avg_temp_c": 23.8,
         "humidity_pct": 50,
-        "weather_condition": "Clear"
+        "weather_condition": "Clear",
+        "is_synthetic": true
       },
       {
         "month": "March 2026",
         "avg_temp_c": 27.2,
         "humidity_pct": 45,
-        "weather_condition": "Warm"
+        "weather_condition": "Warm",
+        "is_synthetic": true
       },
       {
         "month": "April 2026",
         "avg_temp_c": 31.0,
         "humidity_pct": 48,
-        "weather_condition": "Hot"
+        "weather_condition": "Hot",
+        "is_synthetic": true
       },
       {
         "month": "May 2026",
         "avg_temp_c": 30.5,
         "humidity_pct": 52,
-        "weather_condition": "Pre-monsoon Showers"
+        "weather_condition": "Pre-monsoon Showers",
+        "is_synthetic": true
       },
       {
         "month": "June 2026",
         "avg_temp_c": 25.0,
         "humidity_pct": 68,
-        "weather_condition": "Monsoon Showers"
+        "weather_condition": "Monsoon Showers",
+        "is_synthetic": true
+      },
+      {
+        "month": "July 2026",
+        "avg_temp_c": 24.0,
+        "humidity_pct": 72,
+        "weather_condition": "Monsoon",
+        "is_synthetic": true
+      },
+      {
+        "month": "August 2026",
+        "avg_temp_c": 23.5,
+        "humidity_pct": 75,
+        "weather_condition": "Heavy Monsoon",
+        "is_synthetic": true
+      },
+      {
+        "month": "September 2026",
+        "avg_temp_c": 23.8,
+        "humidity_pct": 74,
+        "weather_condition": "Late Monsoon Showers",
+        "is_synthetic": true
+      },
+      {
+        "month": "October 2026",
+        "avg_temp_c": 23.2,
+        "humidity_pct": 70,
+        "weather_condition": "Post-Monsoon & Pleasant",
+        "is_synthetic": true
+      },
+      {
+        "month": "November 2026",
+        "avg_temp_c": 21.8,
+        "humidity_pct": 66,
+        "weather_condition": "Cool & Partly Cloudy",
+        "is_synthetic": true
       }
     ]
   },
@@ -47,37 +88,78 @@
         "month": "January 2026",
         "avg_temp_c": 25.0,
         "humidity_pct": 72,
-        "weather_condition": "Humid & Mild"
+        "weather_condition": "Humid & Mild",
+        "is_synthetic": true
       },
       {
         "month": "February 2026",
         "avg_temp_c": 26.5,
         "humidity_pct": 70,
-        "weather_condition": "Warm & Humid"
+        "weather_condition": "Warm & Humid",
+        "is_synthetic": true
       },
       {
         "month": "March 2026",
         "avg_temp_c": 29.0,
         "humidity_pct": 68,
-        "weather_condition": "Hot & Humid"
+        "weather_condition": "Hot & Humid",
+        "is_synthetic": true
       },
       {
         "month": "April 2026",
         "avg_temp_c": 32.5,
         "humidity_pct": 71,
-        "weather_condition": "Very Hot"
+        "weather_condition": "Very Hot",
+        "is_synthetic": true
       },
       {
         "month": "May 2026",
         "avg_temp_c": 34.0,
         "humidity_pct": 74,
-        "weather_condition": "Scorching"
+        "weather_condition": "Scorching",
+        "is_synthetic": true
       },
       {
         "month": "June 2026",
         "avg_temp_c": 33.0,
         "humidity_pct": 70,
-        "weather_condition": "Hot & Windy"
+        "weather_condition": "Hot & Windy",
+        "is_synthetic": true
+      },
+      {
+        "month": "July 2026",
+        "avg_temp_c": 31.5,
+        "humidity_pct": 68,
+        "weather_condition": "Southwest Monsoon",
+        "is_synthetic": true
+      },
+      {
+        "month": "August 2026",
+        "avg_temp_c": 33.5,
+        "humidity_pct": 73,
+        "weather_condition": "Hot & Humid",
+        "is_synthetic": true
+      },
+      {
+        "month": "September 2026",
+        "avg_temp_c": 31.5,
+        "humidity_pct": 75,
+        "weather_condition": "Warm & Humid",
+        "is_synthetic": true
+      },
+      {
+        "month": "October 2026",
+        "avg_temp_c": 28.0,
+        "humidity_pct": 82,
+        "weather_condition": "Northeast Monsoon Rain",
+        "is_synthetic": true
+      },
+      {
+        "month": "November 2026",
+        "avg_temp_c": 29.5,
+        "humidity_pct": 80,
+        "weather_condition": "Humid & Warm",
+        "is_synthetic": true
       }
     ]
   },
@@ -88,37 +170,78 @@
         "month": "January 2026",
         "avg_temp_c": 14.2,
         "humidity_pct": 82,
-        "weather_condition": "Cold & Foggy"
+        "weather_condition": "Cold & Foggy",
+        "is_synthetic": true
       },
       {
         "month": "February 2026",
         "avg_temp_c": 18.5,
         "humidity_pct": 70,
-        "weather_condition": "Cool"
+        "weather_condition": "Cool",
+        "is_synthetic": true
       },
       {
         "month": "March 2026",
         "avg_temp_c": 24.0,
         "humidity_pct": 58,
-        "weather_condition": "Warm"
+        "weather_condition": "Warm",
+        "is_synthetic": true
       },
       {
         "month": "April 2026",
         "avg_temp_c": 32.0,
         "humidity_pct": 35,
-        "weather_condition": "Dry & Hot"
+        "weather_condition": "Dry & Hot",
+        "is_synthetic": true
       },
       {
         "month": "May 2026",
         "avg_temp_c": 38.5,
         "humidity_pct": 28,
-        "weather_condition": "Extremely Hot (Loo)"
+        "weather_condition": "Extremely Hot (Loo)",
+        "is_synthetic": true
       },
       {
         "month": "June 2026",
         "avg_temp_c": 33.0,
         "humidity_pct": 52,
-        "weather_condition": "Dusty & Hot"
+        "weather_condition": "Dusty & Hot",
+        "is_synthetic": true
+      },
+      {
+        "month": "July 2026",
+        "avg_temp_c": 32.0,
+        "humidity_pct": 70,
+        "weather_condition": "Monsoon Onset",
+        "is_synthetic": true
+      },
+      {
+        "month": "August 2026",
+        "avg_temp_c": 34.5,
+        "humidity_pct": 76,
+        "weather_condition": "Humid & Hot",
+        "is_synthetic": true
+      },
+      {
+        "month": "September 2026",
+        "avg_temp_c": 31.2,
+        "humidity_pct": 65,
+        "weather_condition": "Warm & Retreating Monsoon",
+        "is_synthetic": true
+      },
+      {
+        "month": "October 2026",
+        "avg_temp_c": 25.5,
+        "humidity_pct": 52,
+        "weather_condition": "Pleasant Autumn",
+        "is_synthetic": true
+      },
+      {
+        "month": "November 2026",
+        "avg_temp_c": 17.5,
+        "humidity_pct": 62,
+        "weather_condition": "Cool Early Winter",
+        "is_synthetic": true
       }
     ]
   }
